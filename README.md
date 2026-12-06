@@ -1,0 +1,57 @@
+# LogiBook
+
+A private, on-device personal logbook for Android: screen time, diary, to-dos, reminders and a Pomodoro timer. Nothing leaves the device.
+
+**Status:** the screen-time module is implemented. Diary, to-dos, reminders and Pomodoro are planned.
+
+## Screen time
+
+Logs daily foreground app usage **on the device only**.
+
+- Reads foreground sessions from `UsageStatsManager.queryEvents`.
+- Stores everything in a local SQLite database (Room, `logibook.db`).
+- Keeps daily aggregates up to date with WorkManager background workers.
+- No cloud sync and no outbound traffic: `INTERNET` is removed from the merged manifest, and backup and device transfer are disabled.
+
+## Build
+
+Open the folder in Android Studio (Ladybug or newer) and run the `app` configuration. Studio adds the Gradle wrapper jar if it's missing. From the command line, with Gradle 8.10+ installed:
+
+```bash
+gradle wrapper && ./gradlew :app:assembleDebug :app:testDebugUnitTest
+```
+
+Requirements: minSdk 29, targetSdk 35, JDK 17.
+
+On first launch, tap **Open usage access settings** and turn the app on.
+
+## How it works
+
+| Piece | File | Role |
+|---|---|---|
+| Event reader | `usage/UsageEventReader.kt` | Maps `ACTIVITY_RESUMED` / `ACTIVITY_PAUSED` / `SCREEN_NON_INTERACTIVE` / `KEYGUARD_SHOWN` / `DEVICE_SHUTDOWN` to plain events |
+| Session builder | `usage/SessionBuilder.kt` | Pure Kotlin: rebuilds sessions per package, handles in-app activity hand-offs, merges gaps under 2 s, splits at local midnight |
+| Repository | `usage/UsageRepository.kt` | Cursor-based incremental ingest, upserts sessions, rebuilds aggregates for the days that changed |
+| Ingest worker | `work/UsageIngestWorker.kt` | Runs hourly |
+| Rollup worker | `work/DailyRollupWorker.kt` | Runs daily at about 00:20: final ingest, marks past days `finalized`, prunes raw sessions only if `RAW_RETENTION_DAYS` is set |
+
+### Database schema
+
+- `usage_sessions(package_name, start_ts, end_ts, duration_ms, day)`, PK `(package_name, start_ts)`. Raw sessions, kept forever (set `RAW_RETENTION_DAYS` to prune).
+- `daily_app_usage(day, package_name, total_ms, session_count, first_used_ts, last_used_ts)`. Per-app daily aggregates, kept forever.
+- `daily_totals(day, total_ms, app_count, session_count, finalized, updated_at)`. Device-wide daily aggregates, kept forever.
+- `ingest_state(key, value)`. Holds the event cursor.
+
+### Incremental ingest
+
+The cursor stores the last processed time. If an app is still in the foreground when a run ends, that session is written up to "now" and the cursor stops at its start. The next run reads it again and extends the same row, because rows are keyed by package and start time. This makes ingest idempotent, so overlapping windows never double-count.
+
+The default launcher is left out of totals. On the first run, the app backfills whatever history Android still keeps, usually about 7 days.
+
+## Verifying it stays local
+
+```bash
+./gradlew :app:processDebugMainManifest && grep -c INTERNET app/build/intermediates/merged_manifest/debug/processDebugMainManifest/AndroidManifest.xml
+```
+
+This should print `0`.

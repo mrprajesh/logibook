@@ -16,6 +16,20 @@ class ModelStore(private val context: Context) {
         val sizeMb: Long get() = file.length() / (1024 * 1024)
     }
 
+    /** Official whisper.cpp English models; downloaded by the browser, never by LogiBook. */
+    data class CatalogModel(val id: String, val sizeMb: Int, val note: String) {
+        val fileName: String get() = "ggml-$id.bin"
+        val url: String get() = "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/$fileName"
+    }
+
+    val catalog = listOf(
+        CatalogModel("tiny.en", 75, "fastest, more mistakes"),
+        CatalogModel("base.en", 142, "recommended"),
+        CatalogModel("small.en", 466, "most accurate, slower"),
+    )
+
+    fun isInstalled(c: CatalogModel): Boolean = File(dir, c.fileName).exists()
+
     private val prefs = context.getSharedPreferences("voice", Context.MODE_PRIVATE)
 
     val dir: File get() = File(context.getExternalFilesDir(null) ?: context.filesDir, "models").apply { mkdirs() }

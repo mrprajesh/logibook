@@ -3,6 +3,7 @@ package app.logibook.ui
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
+import android.provider.DocumentsContract
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -11,6 +12,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -25,13 +27,20 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExposedDropdownMenuBox
+import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MenuAnchorType
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -41,6 +50,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -87,29 +97,52 @@ private fun SectionCard(title: String, content: @Composable () -> Unit) {
     }
 }
 
+/** Android's Downloads folder, so the import picker opens right where the browser saved the model. */
+private val DOWNLOADS_URI: Uri = Uri.parse("content://com.android.externalstorage.documents/document/primary%3ADownload")
+
+private class OpenModelFile : ActivityResultContracts.OpenDocument() {
+    override fun createIntent(context: android.content.Context, input: Array<String>): Intent =
+        super.createIntent(context, input).putExtra(DocumentsContract.EXTRA_INITIAL_URI, DOWNLOADS_URI)
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun VoiceModelCard(models: ModelStore, onModelChanged: () -> Unit) {
     val scope = rememberCoroutineScope()
+    val uri = LocalUriHandler.current
     var version by remember { mutableIntStateOf(0) } // bump to re-read the folder
     var status by remember { mutableStateOf<String?>(null) }
     var importing by remember { mutableStateOf(false) }
+    var expanded by remember { mutableStateOf(false) }
+    var choice by rememberSaveable { mutableStateOf("base.en") }
+    var downloadStarted by rememberSaveable { mutableStateOf(false) }
     val installed = remember(version) { models.list() }
     val active = remember(version) { models.active() }
-    val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        if (uri == null) return@rememberLauncherForActivityResult
+    val selected = models.catalog.first { it.id == choice }
+
+    val picker = rememberLauncherForActivityResult(OpenModelFile()) { picked ->
+        if (picked == null) return@rememberLauncherForActivityResult
         importing = true
         status = "Importing…"
         scope.launch {
-            val result = withContext(Dispatchers.IO) { models.import(uri) }
+            val result = withContext(Dispatchers.IO) { models.import(picked) }
             importing = false
-            status = result.fold({ "Imported ${it.name} (${it.sizeMb} MB)" }, { it.message })
+            status = result.fold(
+                { m ->
+                    models.setActive(m)
+                    downloadStarted = false
+                    "Imported ${m.name} (${m.sizeMb} MB) and made it active. You can delete the copy in Downloads."
+                },
+                { it.message },
+            )
             version++
             onModelChanged()
         }
     }
+
     SectionCard("Voice model") {
         Text(
-            "Speech is transcribed on this phone by whisper.cpp. Pick which model to use; it loads the first time you tap a mic.",
+            "Speech is transcribed on this phone by whisper.cpp. The active model loads the first time you tap a mic.",
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         if (installed.isEmpty()) Text("No model installed yet.", color = MaterialTheme.colorScheme.error)
@@ -121,19 +154,56 @@ private fun VoiceModelCard(models: ModelStore, onModelChanged: () -> Unit) {
                 RadioButton(selected = m == active, onClick = { models.setActive(m); version++; onModelChanged() })
                 Column(Modifier.weight(1f)) {
                     Text(m.name, fontWeight = FontWeight.Medium)
-                    Text("${m.sizeMb} MB", style = MetaStyle, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(if (m == active) "${m.sizeMb} MB · active" else "${m.sizeMb} MB", style = MetaStyle, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 IconButton(onClick = { models.delete(m); version++; onModelChanged() }) { Icon(Icons.Rounded.Delete, "Delete ${m.name}") }
             }
         }
+
+        Text("Add a model", style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 6.dp))
+        ExposedDropdownMenuBox(expanded = expanded, onExpandedChange = { expanded = it }) {
+            OutlinedTextField(
+                value = "${selected.id} · ${selected.sizeMb} MB · ${selected.note}",
+                onValueChange = {}, readOnly = true, singleLine = true,
+                trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded) },
+                modifier = Modifier.fillMaxWidth().menuAnchor(MenuAnchorType.PrimaryNotEditable),
+            )
+            ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+                models.catalog.forEach { c ->
+                    DropdownMenuItem(
+                        text = {
+                            Column {
+                                Text("${c.id} · ${c.sizeMb} MB", fontWeight = FontWeight.Medium)
+                                Text(if (models.isInstalled(c)) "installed" else c.note, style = MaterialTheme.typography.bodySmall)
+                            }
+                        },
+                        onClick = { choice = c.id; expanded = false; downloadStarted = false },
+                    )
+                }
+            }
+        }
+        if (models.isInstalled(selected)) {
+            Text("${selected.id} is already installed.", style = MaterialTheme.typography.bodySmall)
+        } else {
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Button(onClick = { uri.openUri(selected.url); downloadStarted = true }, modifier = Modifier.weight(1f)) {
+                    Text("1. Download")
+                }
+                Button(onClick = { picker.launch(arrayOf("*/*")) }, enabled = downloadStarted && !importing, modifier = Modifier.weight(1f)) {
+                    Text("2. Import")
+                }
+            }
+            Text(
+                if (downloadStarted) "When your browser finishes ${selected.fileName}, tap Import and choose it in Downloads."
+                else "Download opens your browser (LogiBook has no internet access). Then come back and tap Import.",
+                style = MaterialTheme.typography.bodySmall, color = LocalLogiColors.current.muted,
+            )
+        }
         if (importing) LinearProgressIndicator(Modifier.fillMaxWidth())
         status?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
-        OutlinedButton(onClick = { picker.launch(arrayOf("*/*")) }, enabled = !importing) { Text("Import model…") }
-        Text(
-            "Get a ggml model (tiny.en ≈ 75 MB, base.en ≈ 142 MB, small.en ≈ 466 MB) from the whisper.cpp model page on Hugging Face, " +
-                "save it to the phone, then import it here. LogiBook itself never goes online.",
-            style = MaterialTheme.typography.bodySmall, color = LocalLogiColors.current.muted,
-        )
+        TextButton(onClick = { picker.launch(arrayOf("*/*")) }, enabled = !importing, contentPadding = PaddingValues(0.dp)) {
+            Text("Import another model file…")
+        }
     }
 }
 
@@ -202,7 +272,7 @@ private fun AboutCard() {
         Text("LogiBook ${BuildConfig.VERSION_NAME}", fontWeight = FontWeight.Medium)
         Text("HourGlass screen time, Voice Diary and voice timers. Everything stays on this phone.", style = MaterialTheme.typography.bodySmall)
         Text("Creator: Rajesh Pandian M")
-        TextButton(onClick = { uri.openUri("https://mrprajesh.co.in") }, contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp)) {
+        TextButton(onClick = { uri.openUri("https://mrprajesh.co.in") }, contentPadding = PaddingValues(0.dp)) {
             Text("mrprajesh.co.in", textDecoration = TextDecoration.Underline)
         }
         Text(

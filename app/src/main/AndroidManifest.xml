@@ -7,8 +7,10 @@
         android:name="android.permission.PACKAGE_USAGE_STATS"
         tools:ignore="ProtectedPermissions" />
 
-    <!-- Voice Diary / Timer: microphone for on-device whisper.cpp transcription. -->
+    <!-- Voice Diary / Timer: microphone for Android speech or on-device whisper.cpp. -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <!-- Only to check whether the phone is online before choosing Android speech or whisper. -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
     <!-- Timers and reminders: ring on time, over the lock screen, after reboots. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
@@ -27,6 +29,9 @@
 
     <!-- Package visibility (API 30+): launchable apps for labels, home apps to exclude the launcher. -->
     <queries>
+        <intent>
+            <action android:name="android.speech.RecognitionService" />
+        </intent>
         <intent>
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.LAUNCHER" />

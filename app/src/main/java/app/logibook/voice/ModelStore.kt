@@ -43,6 +43,11 @@ class ModelStore(private val context: Context) {
         return all.firstOrNull { it.file.name == prefs.getString(KEY_ACTIVE, null) } ?: all.firstOrNull()
     }
 
+    /** Skip Android speech and always transcribe on the phone with whisper. */
+    var whisperOnly: Boolean
+        get() = prefs.getBoolean(KEY_WHISPER_ONLY, false)
+        set(v) = prefs.edit().putBoolean(KEY_WHISPER_ONLY, v).apply()
+
     fun setActive(model: Model) = prefs.edit().putString(KEY_ACTIVE, model.file.name).apply()
 
     fun delete(model: Model) {
@@ -81,5 +86,6 @@ class ModelStore(private val context: Context) {
 
     private companion object {
         const val KEY_ACTIVE = "active_model"
+        const val KEY_WHISPER_ONLY = "whisper_only"
     }
 }

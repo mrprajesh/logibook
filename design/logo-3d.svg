@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108" width="432" height="432">
+  <!-- LogiBook launcher icon: 3D hourglass. Mirrored in res/drawable/ic_launcher_*.xml -->
+  <defs>
+    <radialGradient id="bg" cx="0.5" cy="0.42" r="0.7"><stop offset="0" stop-color="#2F5597"/><stop offset="1" stop-color="#0E1B33"/></radialGradient>
+    <linearGradient id="wood" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5A3216"/><stop offset=".45" stop-color="#D49556"/><stop offset="1" stop-color="#5A3216"/></linearGradient>
+    <linearGradient id="woodTop" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#B9773C"/><stop offset=".5" stop-color="#F0BD7E"/><stop offset="1" stop-color="#B9773C"/></linearGradient>
+    <linearGradient id="post" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4A2810"/><stop offset=".4" stop-color="#C98A4B"/><stop offset="1" stop-color="#4A2810"/></linearGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".30"/><stop offset=".35" stop-color="#FFFFFF" stop-opacity=".08"/><stop offset=".8" stop-color="#FFFFFF" stop-opacity=".04"/><stop offset="1" stop-color="#FFFFFF" stop-opacity=".22"/></linearGradient>
+    <linearGradient id="sand" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FDE68A"/><stop offset="1" stop-color="#D97706"/></linearGradient>
+  </defs>
+  <rect width="108" height="108" fill="url(#bg)"/>
+  <ellipse cx="54" cy="84.5" rx="23" ry="3.2" fill="#000" fill-opacity=".35"/>
+  <!-- posts -->
+  <rect x="35" y="30" width="3.4" height="48" fill="url(#post)"/>
+  <rect x="69.6" y="30" width="3.4" height="48" fill="url(#post)"/>
+  <!-- glass body -->
+  <path d="M41,31C41,45 51,49 52.6,54C51,59 41,63 41,77H67C67,63 57,59 55.4,54C57,49 67,45 67,31Z" fill="url(#glass)" stroke="#FFFFFF" stroke-opacity=".55" stroke-width=".8"/>
+  <!-- sand: top remainder, stream, bottom pile -->
+  <path d="M44.6,40.5H63.4C61.6,45.6 56.4,49.2 54.7,52.6H53.3C51.6,49.2 46.4,45.6 44.6,40.5Z" fill="url(#sand)"/>
+  <ellipse cx="54" cy="40.5" rx="9.4" ry="1.5" fill="#FEF3C7"/>
+  <rect x="53.55" y="52" width="0.9" height="15" fill="#FBBF24"/>
+  <path d="M42.3,76C43.8,70.4 49.6,66.6 54,66.2C58.4,66.6 64.2,70.4 65.7,76Z" fill="url(#sand)"/>
+  <!-- glass highlights -->
+  <path d="M44.6,33.5C44.8,39.5 47.5,43.6 50.2,46" fill="none" stroke="#FFFFFF" stroke-opacity=".75" stroke-width="1.4" stroke-linecap="round"/>
+  <path d="M44.8,74C45,69.5 47,66.3 49.6,64" fill="none" stroke="#FFFFFF" stroke-opacity=".45" stroke-width="1.1" stroke-linecap="round"/>
+  <!-- caps: side band then top face -->
+  <path d="M32,26v4.5a22,4.6 0 0 0 44,0V26Z" fill="url(#wood)"/>
+  <ellipse cx="54" cy="26" rx="22" ry="4.6" fill="url(#woodTop)"/>
+  <path d="M32,77.5v4.5a22,4.6 0 0 0 44,0v-4.5Z" fill="url(#wood)"/>
+  <ellipse cx="54" cy="77.5" rx="22" ry="4.6" fill="url(#woodTop)"/>
+  <!-- glass foot sits on the base face -->
+  <path d="M41,77.2a13,2.2 0 0 0 26,0" fill="none" stroke="#FFFFFF" stroke-opacity=".5" stroke-width=".8"/>
+</svg>

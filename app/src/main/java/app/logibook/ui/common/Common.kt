@@ -35,6 +35,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import app.logibook.voice.SpeechEngine
 import app.logibook.voice.VoiceState
 import java.util.concurrent.ConcurrentHashMap
 
@@ -78,7 +79,11 @@ fun BigMicButton(state: VoiceState, onClick: () -> Unit, size: Dp = 148.dp, labe
 fun VoiceStatus(state: VoiceState, idleHint: String, modifier: Modifier = Modifier) {
     val text = when (state) {
         VoiceState.Idle -> idleHint
-        is VoiceState.Recording -> "Listening… tap to stop"
+        is VoiceState.Recording -> listOfNotNull(
+            state.note,
+            state.partial.ifBlank { null }?.let { "“$it”" } ?: "Listening… tap to stop",
+            if (state.engine == SpeechEngine.WHISPER && state.note == null) "offline whisper" else null,
+        ).joinToString("\n")
         VoiceState.Transcribing -> "Transcribing on this phone…"
         is VoiceState.Error -> state.message
     }

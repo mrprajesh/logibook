@@ -140,9 +140,23 @@ private fun VoiceModelCard(models: ModelStore, onModelChanged: () -> Unit) {
         }
     }
 
-    SectionCard("Voice model") {
+    var whisperOnly by remember { mutableStateOf(models.whisperOnly) }
+    SectionCard("Voice") {
+        Text("Speech engine", style = MaterialTheme.typography.titleSmall)
+        EngineOption(
+            selected = !whisperOnly,
+            title = "Android speech (default)",
+            detail = "Same as the keyboard mic: fast, live words. Uses Google's recognizer, which may send audio to Google. Falls back to whisper when offline or if it fails.",
+        ) { whisperOnly = false; models.whisperOnly = false }
+        EngineOption(
+            selected = whisperOnly,
+            title = "whisper only",
+            detail = "Fully offline: audio never leaves the phone. Slower.",
+        ) { whisperOnly = true; models.whisperOnly = true }
+
+        Text("Offline model (whisper)", style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 6.dp))
         Text(
-            "Speech is transcribed on this phone by whisper.cpp. The active model loads the first time you tap a mic.",
+            "Used when you're offline or choose whisper only. The active model loads the first time it's needed.",
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         if (installed.isEmpty()) Text("No model installed yet.", color = MaterialTheme.colorScheme.error)
@@ -203,6 +217,20 @@ private fun VoiceModelCard(models: ModelStore, onModelChanged: () -> Unit) {
         status?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
         TextButton(onClick = { picker.launch(arrayOf("*/*")) }, enabled = !importing, contentPadding = PaddingValues(0.dp)) {
             Text("Import another model file…")
+        }
+    }
+}
+
+@Composable
+private fun EngineOption(selected: Boolean, title: String, detail: String, onSelect: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).clickable(onClick = onSelect),
+        verticalAlignment = Alignment.Top,
+    ) {
+        RadioButton(selected = selected, onClick = onSelect)
+        Column(Modifier.weight(1f).padding(top = 12.dp, bottom = 6.dp)) {
+            Text(title, fontWeight = FontWeight.Medium)
+            Text(detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }

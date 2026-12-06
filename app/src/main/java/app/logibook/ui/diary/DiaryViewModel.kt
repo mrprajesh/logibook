@@ -28,7 +28,7 @@ class DiaryViewModel(app: Application) : AndroidViewModel(app) {
 
     private val logi = app as LogiBookApp
     private val dao = logi.database.diaryDao()
-    val voice = VoiceInput(viewModelScope, logi.whisper, logi.models)
+    val voice = VoiceInput(app, viewModelScope, logi.whisper, logi.models)
 
     val notes: StateFlow<List<Note>> = dao.observeAll().map { list ->
         list.map { e ->
@@ -70,6 +70,8 @@ class DiaryViewModel(app: Application) : AndroidViewModel(app) {
             )
         }
     }
+
+    override fun onCleared() = voice.release()
 
     fun delete(note: Note) {
         viewModelScope.launch { dao.delete(note.entity) }

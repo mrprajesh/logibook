@@ -21,7 +21,6 @@ class ReminderReceiver : BroadcastReceiver() {
                     ACTION_FIRE -> repo.markRinging(id)?.let { AlarmNotifications.showRinging(context, it) }
                     ACTION_STOP -> repo.stop(id)
                     ACTION_SNOOZE -> repo.snooze(id)
-                    Intent.ACTION_BOOT_COMPLETED, Intent.ACTION_MY_PACKAGE_REPLACED -> repo.rescheduleAll()
                 }
             } finally {
                 pending.finish()

@@ -1,0 +1,21 @@
+# ninja log v5
+0	3	1796580592956508818	ggml-populate-prefix/src/ggml-populate-stamp/ggml-populate-mkdir	301d4b322231c7cf
+0	3	1796580592956508818	/home/ycla/Dropbox/ai-projects/logibook/app/.cxx/Release/14451s20/arm64-v8a/_deps/ggml-subbuild/ggml-populate-prefix/src/ggml-populate-stamp/ggml-populate-mkdir	301d4b322231c7cf
+3	5	1796580592960508790	ggml-populate-prefix/src/ggml-populate-stamp/ggml-populate-download	636ac05e023d264d
+3	5	1796580592960508790	/home/ycla/Dropbox/ai-projects/logibook/app/.cxx/Release/14451s20/arm64-v8a/_deps/ggml-subbuild/ggml-populate-prefix/src/ggml-populate-stamp/ggml-populate-download	636ac05e023d264d
+5	7	1796580592960508790	ggml-populate-prefix/src/ggml-populate-stamp/ggml-populate-update	4e23887572cf8518
+5	7	1796580592960508790	/home/ycla/Dropbox/ai-projects/logibook/app/.cxx/Release/14451s20/arm64-v8a/_deps/ggml-subbuild/ggml-populate-prefix/src/ggml-populate-stamp/ggml-populate-update	4e23887572cf8518
+7	8	1796580592964508764	ggml-populate-prefix/src/ggml-populate-stamp/ggml-populate-patch	bab6ba428b8006f4
+7	8	1796580592964508764	/home/ycla/Dropbox/ai-projects/logibook/app/.cxx/Release/14451s20/arm64-v8a/_deps/ggml-subbuild/ggml-populate-prefix/src/ggml-populate-stamp/ggml-populate-patch	bab6ba428b8006f4
+8	11	1796580592964508764	ggml-populate-prefix/src/ggml-populate-stamp/ggml-populate-configure	d2d4403a59da6f5c
+8	11	1796580592964508764	/home/ycla/Dropbox/ai-projects/logibook/app/.cxx/Release/14451s20/arm64-v8a/_deps/ggml-subbuild/ggml-populate-prefix/src/ggml-populate-stamp/ggml-populate-configure	d2d4403a59da6f5c
+11	13	1796580592968508737	ggml-populate-prefix/src/ggml-populate-stamp/ggml-populate-build	52c3a74a7a4c00ac
+11	13	1796580592968508737	/home/ycla/Dropbox/ai-projects/logibook/app/.cxx/Release/14451s20/arm64-v8a/_deps/ggml-subbuild/ggml-populate-prefix/src/ggml-populate-stamp/ggml-populate-build	52c3a74a7a4c00ac
+13	15	1796580592968508737	ggml-populate-prefix/src/ggml-populate-stamp/ggml-populate-install	4a5bd0f92364bf3f
+13	15	1796580592968508737	/home/ycla/Dropbox/ai-projects/logibook/app/.cxx/Release/14451s20/arm64-v8a/_deps/ggml-subbuild/ggml-populate-prefix/src/ggml-populate-stamp/ggml-populate-install	4a5bd0f92364bf3f
+15	17	1796580592972508710	ggml-populate-prefix/src/ggml-populate-stamp/ggml-populate-test	42ec7a7b428fbd3a
+15	17	1796580592972508710	/home/ycla/Dropbox/ai-projects/logibook/app/.cxx/Release/14451s20/arm64-v8a/_deps/ggml-subbuild/ggml-populate-prefix/src/ggml-populate-stamp/ggml-populate-test	42ec7a7b428fbd3a
+17	20	1796580592976508683	CMakeFiles/ggml-populate-complete	2dff8ca98077714e
+17	20	1796580592976508683	ggml-populate-prefix/src/ggml-populate-stamp/ggml-populate-done	2dff8ca98077714e
+17	20	1796580592976508683	/home/ycla/Dropbox/ai-projects/logibook/app/.cxx/Release/14451s20/arm64-v8a/_deps/ggml-subbuild/CMakeFiles/ggml-populate-complete	2dff8ca98077714e
+17	20	1796580592976508683	/home/ycla/Dropbox/ai-projects/logibook/app/.cxx/Release/14451s20/arm64-v8a/_deps/ggml-subbuild/ggml-populate-prefix/src/ggml-populate-stamp/ggml-populate-done	2dff8ca98077714e

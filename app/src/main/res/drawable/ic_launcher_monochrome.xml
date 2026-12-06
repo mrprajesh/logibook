@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generated from design/logo.svg (3D hourglass). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+<group android:pivotX="54" android:pivotY="54" android:scaleX="0.92" android:scaleY="0.92">
+<path android:pathData="M35,30h3.4v48h-3.4zM69.6,30h3.4v48h-3.4z" android:fillColor="#FFFFFFFF"/>
+<path android:pathData="M41,31C41,45 51,49 52.6,54C51,59 41,63 41,77H67C67,63 57,59 55.4,54C57,49 67,45 67,31Z" android:strokeColor="#FFFFFFFF" android:strokeWidth="1.6"/>
+<path android:pathData="M44.6,40.5H63.4C61.6,45.6 56.4,49.2 54.7,52.6H53.3C51.6,49.2 46.4,45.6 44.6,40.5ZM53.55,52h0.9v15h-0.9zM42.3,76C43.8,70.4 49.6,66.6 54,66.2C58.4,66.6 64.2,70.4 65.7,76Z" android:fillColor="#FFFFFFFF"/>
+<path android:pathData="M32,26v4.5a22,4.6 0,0 0,44 0V26ZM32,26a22,4.6 0,1 0,44,0a22,4.6 0,1 0,-44,0zM32,77.5v4.5a22,4.6 0,0 0,44 0v-4.5Z" android:fillColor="#FFFFFFFF"/>
+</group>
+</vector>

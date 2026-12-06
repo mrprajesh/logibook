@@ -1,0 +1,4 @@
+/home/ycla/Dropbox/ai-projects/logibook/app/src/main/cpp/CMakeLists.txt
+/home/ycla/install/whisper.cpp/ggml/CMakeLists.txt
+/home/ycla/install/whisper.cpp/ggml/src/CMakeLists.txt
+/home/ycla/install/whisper.cpp/ggml/src/ggml-cpu/CMakeLists.txt

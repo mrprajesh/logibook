@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -5,17 +7,41 @@ plugins {
     id("com.google.devtools.ksp")
 }
 
+// Machine-specific paths (SDK, NDK, CMake, whisper.cpp checkout) live in local.properties.
+val localProps = Properties().apply {
+    rootProject.file("local.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) }
+}
+val whisperDir: String = localProps.getProperty("whisper.dir")
+    ?: error("Add whisper.dir=/path/to/whisper.cpp to local.properties")
+
 android {
     namespace = "app.logibook"
     compileSdk = 35
     buildToolsVersion = "35.0.0"
+    localProps.getProperty("ndk.path")?.let { ndkPath = it }
+    ndkVersion = localProps.getProperty("ndk.version") ?: "26.2.11394342"
 
     defaultConfig {
         applicationId = "app.logibook"
         minSdk = 29
         targetSdk = 35
         versionCode = 1
-        versionName = "1.0"
+        versionName = "1.1"
+
+        ndk { abiFilters += "arm64-v8a" }
+        externalNativeBuild {
+            cmake {
+                // whisper is unusably slow at -O0, so always build it optimised, even for debug.
+                arguments += listOf("-DWHISPER_DIR=$whisperDir", "-DCMAKE_BUILD_TYPE=Release", "-DANDROID_STL=c++_static")
+            }
+        }
+    }
+
+    externalNativeBuild {
+        cmake {
+            path = file("src/main/cpp/CMakeLists.txt")
+            version = "3.28.3"
+        }
     }
 
     buildTypes {
@@ -33,6 +59,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 }
 
@@ -41,6 +68,7 @@ dependencies {
     implementation(composeBom)
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.material3:material3")
+    implementation("androidx.compose.material:material-icons-extended")
     implementation("androidx.activity:activity-compose:1.9.3")
     implementation("androidx.core:core-ktx:1.13.1")
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.7")

@@ -1,0 +1,1 @@
+/home/ycla/Dropbox/ai-projects/logibook/app/build/intermediates/cxx/Release/14451s20/obj/arm64-v8a

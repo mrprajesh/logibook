@@ -1,44 +1,171 @@
 package app.logibook.ui
 
+import android.Manifest
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.Alarm
+import androidx.compose.material.icons.rounded.AutoStories
+import androidx.compose.material.icons.rounded.HourglassTop
+import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.lightColorScheme
-import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.core.content.ContextCompat
+import androidx.lifecycle.lifecycleScope
+import app.logibook.LogiBookApp
+import app.logibook.ui.common.LogiBookTheme
+import app.logibook.ui.common.Serif
+import app.logibook.ui.diary.DiaryScreen
+import app.logibook.ui.diary.DiaryViewModel
+import app.logibook.ui.hourglass.HourGlassScreen
+import app.logibook.ui.hourglass.HourGlassViewModel
+import app.logibook.ui.timer.TimerScreen
+import app.logibook.ui.timer.TimerViewModel
+import kotlinx.coroutines.launch
+
+private enum class Tab(val title: String, val icon: ImageVector) {
+    HOURGLASS("HourGlass", Icons.Rounded.HourglassTop),
+    DIARY("Voice Diary", Icons.Rounded.AutoStories),
+    TIMER("Timer", Icons.Rounded.Alarm),
+}
 
 class MainActivity : ComponentActivity() {
 
-    private val viewModel: MainViewModel by viewModels()
+    private val hourglass: HourGlassViewModel by viewModels()
+    private val diary: DiaryViewModel by viewModels()
+    private val timer: TimerViewModel by viewModels()
+
+    private var afterMicGranted: (() -> Unit)? = null
+    private val micPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (granted) afterMicGranted?.invoke()
+        afterMicGranted = null
+    }
+    private val notificationPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) {}
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        // Also picks status-bar icon colours that contrast with the light/dark theme.
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
-        setContent {
-            MaterialTheme(colorScheme = if (isSystemInDarkTheme()) darkColorScheme() else lightColorScheme()) {
-                LogiBookRoot(viewModel, onGrantAccess = ::openUsageAccessSettings)
-            }
-        }
+        setContent { LogiBookTheme { Root() } }
     }
 
     override fun onResume() {
         super.onResume()
-        viewModel.onResume()
+        hourglass.onResume()
+    }
+
+    private fun requestMic(action: () -> Unit) {
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
+            action()
+        } else {
+            afterMicGranted = action
+            micPermission.launch(Manifest.permission.RECORD_AUDIO)
+        }
+    }
+
+    private fun ensureNotificationPermission() {
+        if (Build.VERSION.SDK_INT >= 33 &&
+            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) {
+            notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
     }
 
     private fun openUsageAccessSettings() {
-        val direct = Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS, Uri.parse("package:$packageName"))
         try {
-            startActivity(direct)
+            startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS, Uri.parse("package:$packageName")))
         } catch (_: Exception) {
             startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS))
+        }
+    }
+
+    @Composable
+    private fun Root() {
+        var tab by rememberSaveable { mutableIntStateOf(0) }
+        var settings by rememberSaveable { mutableStateOf(false) }
+        val current = Tab.entries[tab]
+        if (settings) BackHandler { settings = false }
+        LaunchedEffect(current) { if (current == Tab.TIMER) ensureNotificationPermission() }
+
+        Scaffold(
+            topBar = {
+                Row(
+                    Modifier.fillMaxWidth().statusBarsPadding()
+                        .padding(start = 16.dp, end = 4.dp, top = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    if (settings) {
+                        IconButton(onClick = { settings = false }) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Back") }
+                    }
+                    Text(
+                        if (settings) "Settings" else current.title,
+                        fontFamily = Serif, fontWeight = FontWeight.SemiBold, fontSize = 26.sp,
+                        modifier = Modifier.weight(1f),
+                    )
+                    if (!settings) {
+                        IconButton(onClick = { settings = true }) {
+                            Icon(Icons.Rounded.Settings, "Settings", tint = MaterialTheme.colorScheme.primary)
+                        }
+                    }
+                }
+            },
+            bottomBar = {
+                if (!settings) NavigationBar {
+                    Tab.entries.forEachIndexed { i, t ->
+                        NavigationBarItem(
+                            selected = i == tab, onClick = { tab = i },
+                            icon = { Icon(t.icon, null) }, label = { Text(t.title.substringAfterLast(' ')) },
+                        )
+                    }
+                }
+            },
+        ) { padding ->
+            Box(Modifier.fillMaxSize().padding(padding)) {
+                if (settings) {
+                    val notes by diary.notes.collectAsState()
+                    val app = application as LogiBookApp
+                    SettingsScreen(app.models, notes, onModelChanged = { lifecycleScope.launch { app.whisper.unload() } })
+                } else when (current) {
+                    Tab.HOURGLASS -> HourGlassScreen(hourglass, ::openUsageAccessSettings)
+                    Tab.DIARY -> DiaryScreen(diary, ::requestMic)
+                    Tab.TIMER -> TimerScreen(timer, ::requestMic)
+                }
+            }
         }
     }
 }

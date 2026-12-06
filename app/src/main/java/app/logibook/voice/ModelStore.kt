@@ -1,0 +1,70 @@
+package app.logibook.voice
+
+import android.content.Context
+import android.net.Uri
+import android.provider.OpenableColumns
+import java.io.File
+
+/**
+ * Whisper models live in the app's own files folder (Android/data/app.logibook/files/models), so
+ * they can be imported from the phone or pushed over adb without the app needing internet.
+ */
+class ModelStore(private val context: Context) {
+
+    data class Model(val file: File) {
+        val name: String get() = file.name.removePrefix("ggml-").removeSuffix(".bin")
+        val sizeMb: Long get() = file.length() / (1024 * 1024)
+    }
+
+    private val prefs = context.getSharedPreferences("voice", Context.MODE_PRIVATE)
+
+    val dir: File get() = File(context.getExternalFilesDir(null) ?: context.filesDir, "models").apply { mkdirs() }
+
+    fun list(): List<Model> = dir.listFiles { f -> f.isFile && f.name.endsWith(".bin") }
+        .orEmpty().sortedBy { it.length() }.map(::Model)
+
+    /** The chosen model, or the only/first installed one. */
+    fun active(): Model? {
+        val all = list()
+        return all.firstOrNull { it.file.name == prefs.getString(KEY_ACTIVE, null) } ?: all.firstOrNull()
+    }
+
+    fun setActive(model: Model) = prefs.edit().putString(KEY_ACTIVE, model.file.name).apply()
+
+    fun delete(model: Model) {
+        model.file.delete()
+        if (prefs.getString(KEY_ACTIVE, null) == model.file.name) prefs.edit().remove(KEY_ACTIVE).apply()
+    }
+
+    /** Copies a picked file in. Rejects anything that isn't a ggml whisper model. */
+    fun import(uri: Uri): Result<Model> = runCatching {
+        val name = displayName(uri)?.takeIf { it.endsWith(".bin") }
+            ?: error("Pick a whisper model file (ggml-*.bin)")
+        val target = File(dir, name)
+        val tmp = File(dir, "$name.part")
+        context.contentResolver.openInputStream(uri).use { input ->
+            requireNotNull(input) { "Can't open that file" }
+            tmp.outputStream().use { input.copyTo(it, bufferSize = 1 shl 20) }
+        }
+        if (!hasGgmlMagic(tmp)) {
+            tmp.delete()
+            error("That file isn't a whisper ggml model")
+        }
+        tmp.renameTo(target)
+        Model(target)
+    }
+
+    private fun displayName(uri: Uri): String? =
+        context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c ->
+            if (c.moveToFirst()) c.getString(0) else null
+        }
+
+    private fun hasGgmlMagic(f: File): Boolean = f.inputStream().use { s ->
+        val b = ByteArray(4)
+        s.read(b) == 4 && String(b, Charsets.US_ASCII) == "lmgg"
+    }
+
+    private companion object {
+        const val KEY_ACTIVE = "active_model"
+    }
+}

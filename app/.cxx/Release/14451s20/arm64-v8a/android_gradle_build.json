@@ -1,0 +1,61 @@
+{
+  "buildFiles": [
+    "/home/ycla/Dropbox/ai-projects/logibook/app/src/main/cpp/CMakeLists.txt",
+    "/home/ycla/install/whisper.cpp/ggml/CMakeLists.txt",
+    "/home/ycla/install/whisper.cpp/ggml/src/CMakeLists.txt",
+    "/home/ycla/install/whisper.cpp/ggml/src/ggml-cpu/CMakeLists.txt"
+  ],
+  "cleanCommandsComponents": [
+    [
+      "/usr/bin/ninja",
+      "-C",
+      "/home/ycla/Dropbox/ai-projects/logibook/app/.cxx/Release/14451s20/arm64-v8a",
+      "clean"
+    ]
+  ],
+  "buildTargetsCommandComponents": [
+    "/usr/bin/ninja",
+    "-C",
+    "/home/ycla/Dropbox/ai-projects/logibook/app/.cxx/Release/14451s20/arm64-v8a",
+    "{LIST_OF_TARGETS_TO_BUILD}"
+  ],
+  "libraries": {
+    "ggml::@13ca10ed1afff475bcb7": {
+      "toolchain": "toolchain",
+      "abi": "arm64-v8a",
+      "artifactName": "ggml",
+      "output": "/home/ycla/Dropbox/ai-projects/logibook/app/.cxx/Release/14451s20/arm64-v8a/_deps/ggml-build/src/libggml.a"
+    },
+    "ggml-base::@13ca10ed1afff475bcb7": {
+      "toolchain": "toolchain",
+      "abi": "arm64-v8a",
+      "artifactName": "ggml-base",
+      "output": "/home/ycla/Dropbox/ai-projects/logibook/app/.cxx/Release/14451s20/arm64-v8a/_deps/ggml-build/src/libggml-base.a"
+    },
+    "ggml-cpu::@13ca10ed1afff475bcb7": {
+      "toolchain": "toolchain",
+      "abi": "arm64-v8a",
+      "artifactName": "ggml-cpu",
+      "output": "/home/ycla/Dropbox/ai-projects/logibook/app/.cxx/Release/14451s20/arm64-v8a/_deps/ggml-build/src/libggml-cpu.a"
+    },
+    "logiwhisper::@6890427a1f51a3e7e1df": {
+      "toolchain": "toolchain",
+      "abi": "arm64-v8a",
+      "artifactName": "logiwhisper",
+      "output": "/home/ycla/Dropbox/ai-projects/logibook/app/build/intermediates/cxx/Release/14451s20/obj/arm64-v8a/liblogiwhisper.so",
+      "runtimeFiles": []
+    }
+  },
+  "toolchains": {
+    "toolchain": {
+      "cCompilerExecutable": "/home/rajesh/install/android-ndk-r26c/toolchains/llvm/prebuilt/linux-x86_64/bin/clang.lld",
+      "cppCompilerExecutable": "/home/rajesh/install/android-ndk-r26c/toolchains/llvm/prebuilt/linux-x86_64/bin/clang++.lld"
+    }
+  },
+  "cFileExtensions": [
+    "c"
+  ],
+  "cppFileExtensions": [
+    "cpp"
+  ]
+}

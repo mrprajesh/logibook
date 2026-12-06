@@ -2,7 +2,14 @@
 
 A private, on-device personal logbook for Android: screen time, diary, to-dos, reminders and a Pomodoro timer. Nothing leaves the device.
 
-**Status:** the screen-time module is implemented. Diary, to-dos, reminders and Pomodoro are planned.
+Three tabs:
+
+- **HourGlass**: screen time by day, week or month, top-10 donut, unlocks and app opens. Days with no recordings can be filled with simulated data, always marked `*` and never saved.
+- **Voice Diary**: native port of the Voice Diary web app (auto titles, `#labels` / "label work", auto labels, ranked search).
+- **Timer**: spoken timers and reminders ("remind me to call amma in 10 minutes", "pomodoro") that ring with the phone's default alarm sound.
+
+Speech is transcribed on the phone by [whisper.cpp](https://github.com/ggml-org/whisper.cpp). Models are not bundled: import a `ggml-*.bin` in Settings → Voice model, or push one with
+`adb push ggml-base.en.bin /sdcard/Android/data/app.logibook/files/models/`.
 
 ## Screen time
 
@@ -21,7 +28,14 @@ Open the folder in Android Studio (Ladybug or newer) and run the `app` configura
 gradle wrapper && ./gradlew :app:assembleDebug :app:testDebugUnitTest
 ```
 
-Requirements: minSdk 29, targetSdk 35, JDK 17.
+Requirements: minSdk 29, targetSdk 35, JDK 17, Android NDK r26, CMake 3.28 and a whisper.cpp checkout. Machine paths go in `local.properties`:
+
+```
+sdk.dir=/path/to/Android/Sdk
+ndk.path=/path/to/android-ndk-r26c
+cmake.dir=/path/to/cmake-3.28.3-linux-x86_64
+whisper.dir=/path/to/whisper.cpp
+```
 
 On first launch, tap **Open usage access settings** and turn the app on.
 

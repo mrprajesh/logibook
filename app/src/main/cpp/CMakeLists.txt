@@ -4,6 +4,10 @@ cmake_minimum_required(VERSION 3.22)
 project(logiwhisper C CXX)
 
 set(CMAKE_CXX_STANDARD 17)
+# The Android Gradle plugin leaves the Release flags empty, which built ggml at -O0 (2 s of audio
+# took 30 s). Force real optimisation for every target, ggml included.
+set(CMAKE_C_FLAGS_RELEASE "-O3 -DNDEBUG" CACHE STRING "" FORCE)
+set(CMAKE_CXX_FLAGS_RELEASE "-O3 -DNDEBUG" CACHE STRING "" FORCE)
 if(NOT WHISPER_DIR)
     message(FATAL_ERROR "WHISPER_DIR not set: add whisper.dir=/path/to/whisper.cpp to local.properties")
 endif()

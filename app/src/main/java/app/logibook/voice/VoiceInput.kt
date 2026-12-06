@@ -8,6 +8,7 @@ import android.os.Bundle
 import android.speech.RecognitionListener
 import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
+import android.util.Log
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -53,7 +54,10 @@ class VoiceInput(
             VoiceState.Transcribing -> Unit
             else -> {
                 stopRequested = false
-                if (!models.whisperOnly && nativeAvailable() && online()) {
+                val native = nativeAvailable()
+                val online = online()
+                Log.i(TAG, "start: whisperOnly=${models.whisperOnly} nativeAvailable=$native online=$online")
+                if (!models.whisperOnly && native && online) {
                     startNative(autoStop, prompt, onText)
                 } else {
                     startWhisper(autoStop, prompt, onText, note = null)
@@ -126,6 +130,7 @@ class VoiceInput(
             }
 
             override fun onError(error: Int) {
+                Log.i(TAG, "android speech error ${errorName(error)}")
                 when (error) {
                     SpeechRecognizer.ERROR_NO_MATCH, SpeechRecognizer.ERROR_SPEECH_TIMEOUT -> when {
                         !autoStop && !stopRequested -> again()
@@ -154,6 +159,10 @@ class VoiceInput(
         })
         _state.value = VoiceState.Recording(0f, SpeechEngine.ANDROID)
         again()
+    }
+
+    private companion object {
+        const val TAG = "VoiceInput"
     }
 
     private fun errorName(code: Int) = when (code) {

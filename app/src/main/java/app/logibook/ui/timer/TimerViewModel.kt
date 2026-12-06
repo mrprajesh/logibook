@@ -56,9 +56,6 @@ class TimerViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch { repo.cancel(id) }
     }
 
-    fun stop(id: Long) {
-        viewModelScope.launch { repo.stop(id) }
-    }
 
     private companion object {
         /** Biases whisper towards the phrasing we parse. */

@@ -19,8 +19,6 @@ class ReminderReceiver : BroadcastReceiver() {
             try {
                 when (intent.action) {
                     ACTION_FIRE -> repo.markRinging(id)?.let { AlarmSoundService.ring(context, it.id) }
-                    ACTION_STOP -> repo.stop(id)
-                    ACTION_SNOOZE -> repo.snooze(id)
                 }
             } finally {
                 pending.finish()
@@ -30,8 +28,6 @@ class ReminderReceiver : BroadcastReceiver() {
 
     companion object {
         const val ACTION_FIRE = "app.logibook.action.FIRE"
-        const val ACTION_STOP = "app.logibook.action.STOP"
-        const val ACTION_SNOOZE = "app.logibook.action.SNOOZE"
         const val EXTRA_ID = "id"
         private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     }

@@ -33,18 +33,10 @@ class ReminderRepository(private val context: Context, private val dao: Reminder
         return r.copy(state = ReminderState.RINGING.name).also { dao.update(it) }
     }
 
-    suspend fun stop(id: Long) {
-        AlarmSoundService.silence(context, id)
+    /** The chime finished. */
+    suspend fun markDone(id: Long) {
         val r = dao.get(id) ?: return
         dao.update(r.copy(state = ReminderState.DONE.name))
-    }
-
-    suspend fun snooze(id: Long, minutes: Long = 5) {
-        AlarmSoundService.silence(context, id)
-        val r = dao.get(id) ?: return
-        val again = r.copy(state = ReminderState.PENDING.name, triggerAt = System.currentTimeMillis() + minutes * 60_000)
-        dao.update(again)
-        AlarmScheduler.schedule(context, again)
     }
 
     suspend fun get(id: Long) = dao.get(id)

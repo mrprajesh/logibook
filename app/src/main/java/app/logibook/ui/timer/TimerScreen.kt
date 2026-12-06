@@ -107,7 +107,7 @@ fun TimerScreen(vm: TimerViewModel, requestMic: (() -> Unit) -> Unit) {
             )
         }
         val ringing = active.filter { it.state == ReminderState.RINGING.name }
-        items(ringing, key = { "r${it.id}" }) { RingingCard(it, onStop = { vm.stop(it.id) }) }
+        items(ringing, key = { "r${it.id}" }) { RingingCard(it) }
 
         val upcoming = active.filter { it.state == ReminderState.PENDING.name }
         item {
@@ -168,18 +168,16 @@ private fun UpcomingCard(r: ReminderEntity, now: Long, onCancel: () -> Unit) {
 }
 
 @Composable
-private fun RingingCard(r: ReminderEntity, onStop: () -> Unit) {
+private fun RingingCard(r: ReminderEntity) {
     Card(
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer),
         shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth(),
     ) {
         Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text("Ringing", style = MetaStyle, color = MaterialTheme.colorScheme.onErrorContainer)
+                Text("Chiming now", style = MetaStyle, color = MaterialTheme.colorScheme.onErrorContainer)
                 Text(r.text, style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onErrorContainer)
             }
-            Button(onClick = onStop) { Text("Stop") }
-            Spacer(Modifier.size(4.dp))
         }
     }
 }

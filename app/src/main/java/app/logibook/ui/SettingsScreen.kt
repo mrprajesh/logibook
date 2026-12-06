@@ -87,7 +87,6 @@ fun SettingsScreen(models: ModelStore, notes: List<Note>, onModelChanged: () -> 
     ) {
         VoiceModelCard(models, onModelChanged)
         ReminderSoundCard()
-        AlarmAccessCard()
         StatisticsCard(notes)
         AboutCard()
     }
@@ -249,8 +248,8 @@ private fun ReminderSoundCard() {
     var testing by remember { mutableStateOf(false) }
     SectionCard("Reminder sound") {
         Text(
-            "Timers and reminders ring with your phone's default alarm sound at this volume. " +
-                "The phone's alarm volume is set back when you stop or snooze.",
+            "When a timer or reminder is due, your phone's default alarm sound plays for 5 seconds at this " +
+                "volume and stops by itself. A quiet note stays in the notification shade.",
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -280,20 +279,6 @@ private fun ReminderSoundCard() {
                 }
             },
         ) { Text(if (testing) "Playing…" else "Test sound") }
-    }
-}
-
-@Composable
-private fun AlarmAccessCard() {
-    val context = LocalContext.current
-    if (Build.VERSION.SDK_INT < 34) return
-    val nm = context.getSystemService(android.app.NotificationManager::class.java)
-    if (nm.canUseFullScreenIntent()) return
-    SectionCard("Alarm screen") {
-        Text("Allow LogiBook to show a full-screen alarm when a timer rings, even on the lock screen.", style = MaterialTheme.typography.bodySmall)
-        OutlinedButton(onClick = {
-            context.startActivity(Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT, Uri.parse("package:${context.packageName}")))
-        }) { Text("Allow full-screen alarms") }
     }
 }
 

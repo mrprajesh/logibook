@@ -27,7 +27,7 @@ class LogiBookApp : Application() {
     override fun onCreate() {
         super.onCreate()
         WorkScheduler.schedule(this)
-        AlarmNotifications.ensureChannel(this)
+        AlarmNotifications.ensureChannels(this)
         // Force-stop clears alarms; re-register on every start (cheap, idempotent).
         appScope.launch { reminders.rescheduleAll() }
     }

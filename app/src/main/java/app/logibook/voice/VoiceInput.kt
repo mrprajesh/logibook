@@ -2,8 +2,6 @@ package app.logibook.voice
 
 import android.content.Context
 import android.content.Intent
-import android.net.ConnectivityManager
-import android.net.NetworkCapabilities
 import android.os.Bundle
 import android.speech.RecognitionListener
 import android.speech.RecognizerIntent
@@ -28,7 +26,7 @@ sealed interface VoiceState {
 /**
  * Voice input shared by the Diary and Timer screens. Uses Android's speech recognizer (the same
  * one as the keyboard mic: fast, live words) and falls back to on-device whisper.cpp when the
- * phone is offline, the recognizer is missing, or it fails. "Whisper only" in Settings skips
+ * recognizer is missing or fails (for example with no network). "Whisper only" in Settings skips
  * Android speech entirely. Must be used from the main thread.
  */
 class VoiceInput(
@@ -55,9 +53,11 @@ class VoiceInput(
             else -> {
                 stopRequested = false
                 val native = nativeAvailable()
-                val online = online()
-                Log.i(TAG, "start: whisperOnly=${models.whisperOnly} nativeAvailable=$native online=$online")
-                if (!models.whisperOnly && native && online) {
+                Log.i(TAG, "start: whisperOnly=${models.whisperOnly} nativeAvailable=$native")
+                // No online check: Android hides the network from apps without INTERNET, so it
+                // always reads as offline. Android speech reports a network error when it truly
+                // can't work, and we fall back to whisper then.
+                if (!models.whisperOnly && native) {
                     startNative(autoStop, prompt, onText)
                 } else {
                     startWhisper(autoStop, prompt, onText, note = null)
@@ -87,12 +87,6 @@ class VoiceInput(
     // --- Android speech ------------------------------------------------------------------------
 
     private fun nativeAvailable() = SpeechRecognizer.isRecognitionAvailable(context)
-
-    private fun online(): Boolean {
-        val cm = context.getSystemService(ConnectivityManager::class.java)
-        val caps = cm.getNetworkCapabilities(cm.activeNetwork) ?: return false
-        return caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
-    }
 
     private fun startNative(autoStop: Boolean, prompt: String?, onText: (String) -> Unit) {
         val r = recognizer ?: SpeechRecognizer.createSpeechRecognizer(context).also { recognizer = it }

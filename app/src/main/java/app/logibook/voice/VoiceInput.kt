@@ -3,6 +3,8 @@ package app.logibook.voice
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.speech.RecognitionListener
 import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
@@ -39,6 +41,7 @@ class VoiceInput(
     private var job: Job? = null
     private var recognizer: SpeechRecognizer? = null
     private var stopRequested = false
+    private val main = Handler(Looper.getMainLooper())
     private val _state = MutableStateFlow<VoiceState>(VoiceState.Idle)
     val state: StateFlow<VoiceState> = _state.asStateFlow()
 
@@ -68,6 +71,7 @@ class VoiceInput(
 
     fun cancel() {
         stopRequested = true
+        main.removeCallbacksAndMessages(null)
         recognizer?.cancel()
         job?.cancel()
         _state.value = VoiceState.Idle
@@ -95,8 +99,19 @@ class VoiceInput(
             .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
             .putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
             .putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1)
+            .apply {
+                if (!autoStop) {
+                    // Dictation: let natural pauses pass before a segment ends (honoured by Google's recognizer).
+                    putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 4000L)
+                    putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, 3000L)
+                    putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_MINIMUM_LENGTH_MILLIS, 10_000L)
+                }
+            }
 
-        fun again() = r.startListening(intent)
+        // Restarting straight from a callback can make the service report "busy"; give it a beat.
+        fun again() {
+            main.postDelayed({ if (!stopRequested) r.startListening(intent) }, 250)
+        }
 
         r.setRecognitionListener(object : RecognitionListener {
             override fun onReadyForSpeech(params: Bundle?) {
@@ -133,6 +148,11 @@ class VoiceInput(
                     }
                     // Normal after stopListening()/cancel() on some phones.
                     SpeechRecognizer.ERROR_CLIENT -> if (stopRequested) _state.value = VoiceState.Idle else fallBack(error)
+                    // Transient while a previous session winds down: retry instead of switching engines.
+                    SpeechRecognizer.ERROR_RECOGNIZER_BUSY -> if (stopRequested) _state.value = VoiceState.Idle else {
+                        r.cancel()
+                        again()
+                    }
                     else -> fallBack(error)
                 }
             }
@@ -152,7 +172,7 @@ class VoiceInput(
             override fun onEvent(eventType: Int, params: Bundle?) = Unit
         })
         _state.value = VoiceState.Recording(0f, SpeechEngine.ANDROID)
-        again()
+        r.startListening(intent)
     }
 
     private companion object {
@@ -163,6 +183,9 @@ class VoiceInput(
         SpeechRecognizer.ERROR_NETWORK, SpeechRecognizer.ERROR_NETWORK_TIMEOUT -> "network"
         SpeechRecognizer.ERROR_SERVER, SpeechRecognizer.ERROR_SERVER_DISCONNECTED -> "server"
         SpeechRecognizer.ERROR_RECOGNIZER_BUSY -> "busy"
+        SpeechRecognizer.ERROR_NO_MATCH -> "no match"
+        SpeechRecognizer.ERROR_SPEECH_TIMEOUT -> "no speech"
+        SpeechRecognizer.ERROR_CLIENT -> "client"
         SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS -> "permission"
         SpeechRecognizer.ERROR_LANGUAGE_NOT_SUPPORTED, SpeechRecognizer.ERROR_LANGUAGE_UNAVAILABLE -> "language"
         else -> "error $code"

@@ -81,8 +81,7 @@ fun VoiceStatus(state: VoiceState, idleHint: String, modifier: Modifier = Modifi
         VoiceState.Idle -> idleHint
         is VoiceState.Recording -> listOfNotNull(
             state.note,
-            state.partial.ifBlank { null }?.let { "“$it”" } ?: "Listening… tap to stop",
-            if (state.engine == SpeechEngine.WHISPER && state.note == null) "offline whisper" else null,
+            state.partial.ifBlank { null }?.let { "“$it”" } ?: "Listening · ${state.engine.label} · tap to stop",
         ).joinToString("\n")
         VoiceState.Transcribing -> "Transcribing on this phone…"
         is VoiceState.Error -> state.message

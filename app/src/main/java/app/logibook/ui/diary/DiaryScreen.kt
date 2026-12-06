@@ -62,6 +62,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -383,6 +385,8 @@ private fun CaptureSheet(
         }
     }
     val preview = remember(text) { if (text.isBlank()) null else DiaryText.parse(text) }
+    val textFocus = remember { FocusRequester() }
+    LaunchedEffect(Unit) { textFocus.requestFocus() }
 
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         Column(
@@ -397,13 +401,14 @@ private fun CaptureSheet(
             }
             OutlinedTextField(
                 value = title, onValueChange = { title = it }, singleLine = true,
-                placeholder = { Text("Title (optional)") }, shape = RoundedCornerShape(12.dp),
+                placeholder = { Text("Title (optional, made from your words if blank)") }, shape = RoundedCornerShape(12.dp),
                 modifier = Modifier.fillMaxWidth(),
             )
             OutlinedTextField(
                 value = text, onValueChange = { text = it },
                 placeholder = { Text("Speak or type. Add labels with #hashtags, or say “label work”.") },
-                shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth().heightIn(min = 180.dp),
+                shape = RoundedCornerShape(12.dp),
+                modifier = Modifier.fillMaxWidth().heightIn(min = 180.dp).focusRequester(textFocus),
             )
             Text(
                 "Labels: type #work #ideas, or say “label work”. Leave them out and the app picks labels for you.",

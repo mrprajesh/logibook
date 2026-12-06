@@ -26,6 +26,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.VolumeDown
+import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -42,6 +44,7 @@ import androidx.compose.material3.MenuAnchorType
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -65,6 +68,7 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.logibook.BuildConfig
+import app.logibook.reminders.AlarmVolume
 import app.logibook.ui.common.LocalLogiColors
 import app.logibook.ui.common.MetaStyle
 import app.logibook.ui.common.Mono
@@ -73,6 +77,7 @@ import app.logibook.voice.ModelStore
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlin.math.roundToInt
 
 @Composable
 fun SettingsScreen(models: ModelStore, notes: List<Note>, onModelChanged: () -> Unit) {
@@ -81,6 +86,7 @@ fun SettingsScreen(models: ModelStore, notes: List<Note>, onModelChanged: () -> 
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         VoiceModelCard(models, onModelChanged)
+        ReminderSoundCard()
         AlarmAccessCard()
         StatisticsCard(notes)
         AboutCard()
@@ -232,6 +238,48 @@ private fun EngineOption(selected: Boolean, title: String, detail: String, onSel
             Text(title, fontWeight = FontWeight.Medium)
             Text(detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
+    }
+}
+
+@Composable
+private fun ReminderSoundCard() {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var percent by remember { mutableIntStateOf(AlarmVolume.percent(context)) }
+    var testing by remember { mutableStateOf(false) }
+    SectionCard("Reminder sound") {
+        Text(
+            "Timers and reminders ring with your phone's default alarm sound at this volume. " +
+                "The phone's alarm volume is set back when you stop or snooze.",
+            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.AutoMirrored.Rounded.VolumeDown, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            Slider(
+                value = percent.toFloat(),
+                onValueChange = { percent = it.roundToInt() },
+                onValueChangeFinished = { AlarmVolume.setPercent(context, percent) },
+                valueRange = 0f..100f,
+                modifier = Modifier.weight(1f).padding(horizontal = 8.dp),
+            )
+            Icon(Icons.AutoMirrored.Rounded.VolumeUp, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text("$percent%", fontFamily = Mono, modifier = Modifier.width(52.dp).padding(start = 8.dp))
+        }
+        OutlinedButton(
+            enabled = !testing,
+            onClick = {
+                AlarmVolume.setPercent(context, percent)
+                testing = true
+                scope.launch {
+                    val previous = AlarmVolume.apply(context, percent)
+                    val player = runCatching { AlarmVolume.newPlayer(context).also { it.start() } }.getOrNull()
+                    kotlinx.coroutines.delay(3_000)
+                    player?.run { stop(); release() }
+                    AlarmVolume.restore(context, previous)
+                    testing = false
+                }
+            },
+        ) { Text(if (testing) "Playing…" else "Test sound") }
     }
 }
 

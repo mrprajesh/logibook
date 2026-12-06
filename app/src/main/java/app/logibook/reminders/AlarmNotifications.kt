@@ -6,31 +6,25 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
-import android.media.AudioAttributes
-import android.media.RingtoneManager
 import androidx.core.app.NotificationCompat
 import app.logibook.R
 import app.logibook.data.ReminderEntity
 
 /**
- * The ringing notification. Its channel plays the phone's default alarm sound (Osmium unless you
- * changed it) on the alarm stream and repeats until stopped.
+ * The ringing notification. The channel itself is silent: [AlarmSoundService] plays the alarm
+ * sound so it can use the volume chosen in Settings.
  */
 object AlarmNotifications {
-    private const val CHANNEL_ID = "alarms"
+    private const val CHANNEL_ID = "alarms_v2"
+    private const val OLD_CHANNEL_ID = "alarms"
 
     fun ensureChannel(context: Context) {
         val nm = context.getSystemService(NotificationManager::class.java)
+        nm.deleteNotificationChannel(OLD_CHANNEL_ID) // had its own sound; channel sounds can't be changed
         if (nm.getNotificationChannel(CHANNEL_ID) != null) return
         val channel = NotificationChannel(CHANNEL_ID, "Timers and reminders", NotificationManager.IMPORTANCE_HIGH).apply {
-            description = "Rings when a timer or reminder is due"
-            setSound(
-                RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM),
-                AudioAttributes.Builder()
-                    .setUsage(AudioAttributes.USAGE_ALARM)
-                    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-                    .build(),
-            )
+            description = "Shown while a timer or reminder rings"
+            setSound(null, null)
             enableVibration(true)
             vibrationPattern = longArrayOf(0, 600, 400, 600)
             setBypassDnd(true)
@@ -39,7 +33,7 @@ object AlarmNotifications {
         nm.createNotificationChannel(channel)
     }
 
-    fun showRinging(context: Context, reminder: ReminderEntity) {
+    fun build(context: Context, reminder: ReminderEntity): Notification {
         ensureChannel(context)
         val id = reminder.id.toInt()
         val fullScreen = PendingIntent.getActivity(
@@ -48,7 +42,7 @@ object AlarmNotifications {
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_USER_ACTION),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
-        val notification = NotificationCompat.Builder(context, CHANNEL_ID)
+        return NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_launcher_monochrome)
             .setContentTitle(reminder.text)
             .setContentText(ReminderFormat.kindLabel(reminder.kind) + " · tap to open")
@@ -61,8 +55,6 @@ object AlarmNotifications {
             .addAction(0, "Stop", action(context, ReminderReceiver.ACTION_STOP, reminder.id))
             .addAction(0, "Snooze 5 min", action(context, ReminderReceiver.ACTION_SNOOZE, reminder.id))
             .build()
-        notification.flags = notification.flags or Notification.FLAG_INSISTENT
-        context.getSystemService(NotificationManager::class.java).notify(id, notification)
     }
 
     fun dismiss(context: Context, id: Long) {

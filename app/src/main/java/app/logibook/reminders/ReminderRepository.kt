@@ -22,7 +22,7 @@ class ReminderRepository(private val context: Context, private val dao: Reminder
 
     suspend fun cancel(id: Long) {
         AlarmScheduler.cancel(context, id)
-        AlarmNotifications.dismiss(context, id)
+        AlarmSoundService.silence(context, id)
         dao.delete(id)
     }
 
@@ -34,13 +34,13 @@ class ReminderRepository(private val context: Context, private val dao: Reminder
     }
 
     suspend fun stop(id: Long) {
-        AlarmNotifications.dismiss(context, id)
+        AlarmSoundService.silence(context, id)
         val r = dao.get(id) ?: return
         dao.update(r.copy(state = ReminderState.DONE.name))
     }
 
     suspend fun snooze(id: Long, minutes: Long = 5) {
-        AlarmNotifications.dismiss(context, id)
+        AlarmSoundService.silence(context, id)
         val r = dao.get(id) ?: return
         val again = r.copy(state = ReminderState.PENDING.name, triggerAt = System.currentTimeMillis() + minutes * 60_000)
         dao.update(again)

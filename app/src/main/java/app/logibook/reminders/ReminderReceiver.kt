@@ -18,7 +18,7 @@ class ReminderReceiver : BroadcastReceiver() {
         scope.launch {
             try {
                 when (intent.action) {
-                    ACTION_FIRE -> repo.markRinging(id)?.let { AlarmNotifications.showRinging(context, it) }
+                    ACTION_FIRE -> repo.markRinging(id)?.let { AlarmSoundService.ring(context, it.id) }
                     ACTION_STOP -> repo.stop(id)
                     ACTION_SNOOZE -> repo.snooze(id)
                 }

@@ -6,8 +6,8 @@ import android.provider.OpenableColumns
 import java.io.File
 
 /**
- * Whisper models live in the app's own files folder (Android/data/app.logibook/files/models), so
- * they can be imported from the phone or pushed over adb without the app needing internet.
+ * Whisper models live in the app's private internal storage (files/models). Only LogiBook can
+ * create or write there; files arrive by import from the phone, never over the network.
  */
 class ModelStore(private val context: Context) {
 
@@ -32,7 +32,7 @@ class ModelStore(private val context: Context) {
 
     private val prefs = context.getSharedPreferences("voice", Context.MODE_PRIVATE)
 
-    val dir: File get() = File(context.getExternalFilesDir(null) ?: context.filesDir, "models").apply { mkdirs() }
+    val dir: File get() = File(context.filesDir, "models").apply { mkdirs() }
 
     fun list(): List<Model> = dir.listFiles { f -> f.isFile && f.name.endsWith(".bin") }
         .orEmpty().sortedBy { it.length() }.map(::Model)
@@ -52,6 +52,7 @@ class ModelStore(private val context: Context) {
 
     /** Copies a picked file in. Rejects anything that isn't a ggml whisper model. */
     fun import(uri: Uri): Result<Model> = runCatching {
+        check(dir.canWrite()) { "Can't write to the model folder" }
         val name = displayName(uri)?.takeIf { it.endsWith(".bin") }
             ?: error("Pick a whisper model file (ggml-*.bin)")
         val target = File(dir, name)

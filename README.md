@@ -8,8 +8,8 @@ Three tabs:
 - **Voice Diary**: native port of the Voice Diary web app (auto titles, `#labels` / "label work", auto labels, ranked search).
 - **Timer**: spoken timers and reminders ("remind me to call amma in 10 minutes", "pomodoro") that ring with the phone's default alarm sound.
 
-Speech is transcribed on the phone by [whisper.cpp](https://github.com/ggml-org/whisper.cpp). Models are not bundled: import a `ggml-*.bin` in Settings → Voice model, or push one with
-`adb push ggml-base.en.bin /sdcard/Android/data/app.logibook/files/models/`.
+Speech is transcribed on the phone by [whisper.cpp](https://github.com/ggml-org/whisper.cpp). Models are not bundled: in Settings → Voice model pick one, let the browser download it, then tap Import. Models are kept in the app's private storage (`files/models`). For a debug build you can also copy one in from a PC:
+`adb push ggml-base.en.bin /data/local/tmp/ && adb shell run-as app.logibook sh -c 'mkdir -p files/models && cp /data/local/tmp/ggml-base.en.bin files/models/'`.
 
 ## Screen time
 

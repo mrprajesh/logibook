@@ -9,6 +9,7 @@ disabled, and diary backups are files you save yourself.
 
 Each feature or fix bumps the version shown in Settings → About and gets a line here.
 
+- **v1.4 (7 Dec 2026):** Only countdown timers tick. Reminders set for a date or clock time always show when they ring ("Tomorrow · 6:30 AM · in 22 h"), even within 24 hours.
 - **v1.3 (7 Dec 2026):** Calendar reminders. Say dates ("tomorrow 5 pm", "on Friday evening", "15 October 2027 at 6 am", "in 3 days") and repeats (every day, weekdays, chosen weekdays, yearly; birthdays and anniversaries repeat yearly at 6:30 AM). Reminders more than a day away show a date instead of a countdown, a confirmation card asks for a missing title or day, a Scheduled list groups later reminders by month, and long-press opens Edit/Delete.
 - **v1.2 (7 Dec 2026):** Diary settings with exactly Labels (searchable, add/rename/delete, long-press), Statistics (top 5 labels) and Backup (JSON in the web app's format: save/copy, restore from file or pasted text). Reminder volume slider; reminders chime for 5 seconds and stop by themselves. Android speech is the default voice engine with whisper.cpp as the offline fallback. Flat sunset hourglass icon.
 - **v1.1 (6 Dec 2026):** Three tabs: HourGlass with Day/Week/Month, top-10 donut, unlocks and app opens (simulated days marked `*`); Voice Diary port; voice Timer with the phone's alarm sound; on-device whisper.cpp with an in-app model picker.

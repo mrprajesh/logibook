@@ -199,7 +199,8 @@ private fun UpcomingCard(r: ReminderEntity, now: Long, onLongPress: () -> Unit) 
     val remaining = r.triggerAt - now
     val total = (r.triggerAt - r.createdAt).coerceAtLeast(1)
     val repeat = Recurrence.describe(RepeatKind.valueOf(r.repeat), r.repeatDays)
-    val soon = remaining < DAY_MS
+    // Only countdown timers tick; anything set for a date or clock time shows when it rings.
+    val soon = r.localTime == null && remaining < DAY_MS
     Card(
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest),
         border = BorderStroke(1.dp, LocalLogiColors.current.rule),
@@ -226,7 +227,7 @@ private fun UpcomingCard(r: ReminderEntity, now: Long, onLongPress: () -> Unit) 
                 ).filter { it.isNotEmpty() }.joinToString(" · "),
                 style = MetaStyle, color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            if (soon && r.localTime == null) {
+            if (soon) {
                 Spacer(Modifier.height(8.dp))
                 LinearProgressIndicator(
                     progress = { (1f - remaining.toFloat() / total).coerceIn(0f, 1f) },

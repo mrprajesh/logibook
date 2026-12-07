@@ -112,10 +112,11 @@ object ReminderFormat {
         return "$day · ${at.format(TIME)}"
     }
 
-    /** "in 3 days", "in 5 weeks", "in 10 months". */
+    /** "in 40 min", "in 22 h", "in 3 days", "in 5 weeks", "in 10 months". */
     fun inLabel(ms: Long): String {
         val days = ms / 86_400_000
         return when {
+            ms < 3_600_000 -> "in ${(ms / 60_000).coerceAtLeast(1)} min"
             days < 1 -> "in ${ms / 3_600_000} h"
             days < 14 -> "in $days ${if (days == 1L) "day" else "days"}"
             days < 60 -> "in ${days / 7} weeks"

@@ -45,6 +45,9 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Slider
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -78,6 +81,7 @@ import app.logibook.ui.common.MetaStyle
 import app.logibook.ui.common.Mono
 import app.logibook.voice.ModelStore
 import app.logibook.voice.VoiceSettings
+import app.logibook.ui.common.ThemeMode
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -88,6 +92,8 @@ fun SettingsScreen(
     models: ModelStore,
     tabOrder: TabOrder,
     voice: VoiceSettings,
+    theme: ThemeMode,
+    onTheme: (ThemeMode) -> Unit,
     page: SettingsPage,
     onPage: (SettingsPage) -> Unit,
     requestMic: (() -> Unit) -> Unit,
@@ -106,6 +112,7 @@ fun SettingsScreen(
         VoiceCleanupCard(voice, onPage)
         MicrophoneCard(voice)
         ReminderSoundCard()
+        AppearanceCard(theme, onTheme)
         TabsCard(tabOrder)
         AboutCard()
     }
@@ -302,6 +309,23 @@ private fun ReminderSoundCard() {
                 }
             },
         ) { Text(if (testing) "Playing…" else "Test sound") }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun AppearanceCard(theme: ThemeMode, onTheme: (ThemeMode) -> Unit) {
+    SectionCard("Appearance") {
+        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+            ThemeMode.entries.forEachIndexed { i, m ->
+                SegmentedButton(
+                    selected = m == theme, onClick = { onTheme(m) },
+                    shape = SegmentedButtonDefaults.itemShape(i, ThemeMode.entries.size),
+                ) { Text(m.label) }
+            }
+        }
+        Text("System follows your phone's light or dark setting.",
+            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 

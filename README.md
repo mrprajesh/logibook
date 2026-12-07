@@ -34,6 +34,7 @@ What's new: [RELEASE_NOTES.md](RELEASE_NOTES.md) · Design and change log: [docs
 - Whisper microphone options: mic volume and noise suppression.
 
 **General**
+- Light and dark themes: follows your phone by default, or pick one in Settings → Appearance.
 - Tabs order themselves by how often you use them; the app opens on your most-used tab.
 - Local only: no `INTERNET` permission, backups disabled, data in the app's private SQLite database.
 

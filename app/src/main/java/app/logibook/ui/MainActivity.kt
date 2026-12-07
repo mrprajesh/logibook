@@ -10,7 +10,9 @@ import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
+import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
+import android.graphics.Color
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.compose.foundation.layout.Box
@@ -33,6 +35,7 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -51,6 +54,7 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
 import app.logibook.LogiBookApp
 import app.logibook.ui.common.LogiBookTheme
+import app.logibook.ui.common.isDark
 import app.logibook.ui.common.Serif
 import app.logibook.ui.diary.DiaryPage
 import app.logibook.ui.diary.DiaryScreen
@@ -68,6 +72,9 @@ private enum class Tab(val key: String, val title: String, val icon: ImageVector
     TIMER("timer", "Timer", Icons.Rounded.Alarm),
 }
 
+private val LIGHT_SCRIM = Color.argb(0xe6, 0xFF, 0xFF, 0xFF)
+private val DARK_SCRIM = Color.argb(0x80, 0x1b, 0x1b, 0x1b)
+
 class MainActivity : ComponentActivity() {
 
     private val hourglass: HourGlassViewModel by viewModels()
@@ -84,7 +91,20 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
-        setContent { LogiBookTheme { Root() } }
+        val app = application as LogiBookApp
+        setContent {
+            val mode by app.theme.collectAsState()
+            val dark = mode.isDark()
+            // Status and navigation bar icons follow the chosen theme, not just the phone's.
+            DisposableEffect(dark) {
+                enableEdgeToEdge(
+                    statusBarStyle = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT) { dark },
+                    navigationBarStyle = SystemBarStyle.auto(LIGHT_SCRIM, DARK_SCRIM) { dark },
+                )
+                onDispose {}
+            }
+            LogiBookTheme(mode) { Root() }
+        }
     }
 
     override fun onResume() {
@@ -180,7 +200,8 @@ class MainActivity : ComponentActivity() {
                     DiarySettingsScreen(diary, diaryPage) { diaryPage = it }
                 } else if (settings) {
                     SettingsScreen(
-                        app.models, app.tabOrder, app.voiceSettings, settingsPage, { settingsPage = it }, ::requestMic,
+                        app.models, app.tabOrder, app.voiceSettings, app.theme.collectAsState().value, app::setTheme,
+                        settingsPage, { settingsPage = it }, ::requestMic,
                         onModelChanged = { lifecycleScope.launch { app.whisper.unload() } },
                     )
                 } else when (current) {

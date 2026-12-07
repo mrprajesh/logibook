@@ -76,9 +76,19 @@ val MetaStyle = TextStyle(fontFamily = Mono, fontSize = 11.sp, letterSpacing = 0
 
 val LocalLogiColors = staticCompositionLocalOf { LightLogi }
 
+/** Light, dark, or follow the phone (the default). */
+enum class ThemeMode(val label: String) { SYSTEM("System"), LIGHT("Light"), DARK("Dark") }
+
 @Composable
-fun LogiBookTheme(content: @Composable () -> Unit) {
-    val dark = isSystemInDarkTheme()
+fun ThemeMode.isDark(): Boolean = when (this) {
+    ThemeMode.SYSTEM -> isSystemInDarkTheme()
+    ThemeMode.LIGHT -> false
+    ThemeMode.DARK -> true
+}
+
+@Composable
+fun LogiBookTheme(mode: ThemeMode = ThemeMode.SYSTEM, content: @Composable () -> Unit) {
+    val dark = mode.isDark()
     CompositionLocalProvider(LocalLogiColors provides if (dark) DarkLogi else LightLogi) {
         MaterialTheme(colorScheme = if (dark) Dark else Light, typography = AppTypography, content = content)
     }

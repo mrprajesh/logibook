@@ -6,6 +6,10 @@ import app.logibook.diary.DiaryRepository
 import app.logibook.reminders.AlarmNotifications
 import app.logibook.reminders.ReminderRepository
 import app.logibook.ui.TabOrder
+import app.logibook.ui.common.ThemeMode
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import app.logibook.usage.UsageEventReader
 import app.logibook.usage.UsageRepository
 import app.logibook.voice.ModelStore
@@ -29,6 +33,18 @@ class LogiBookApp : Application() {
     val whisper: WhisperEngine by lazy { WhisperEngine(models) }
     val voiceSettings: VoiceSettings by lazy { VoiceSettings(this) }
     val tabOrder: TabOrder by lazy { TabOrder(this, listOf("hourglass", "diary", "timer")) }
+
+    private val appearance by lazy { getSharedPreferences("appearance", MODE_PRIVATE) }
+    private val _theme by lazy {
+        MutableStateFlow(runCatching { ThemeMode.valueOf(appearance.getString("theme", null)!!) }.getOrDefault(ThemeMode.SYSTEM))
+    }
+    /** Theme chosen in Settings → Appearance; System follows the phone. */
+    val theme: StateFlow<ThemeMode> get() = _theme.asStateFlow()
+
+    fun setTheme(mode: ThemeMode) {
+        appearance.edit().putString("theme", mode.name).apply()
+        _theme.value = mode
+    }
 
     /** Tab order for this run of the app: worked out once, so tabs never move while it's open. */
     val launchTabs: List<String> by lazy { tabOrder.orderForLaunch() }

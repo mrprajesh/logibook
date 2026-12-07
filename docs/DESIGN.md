@@ -37,6 +37,7 @@ Ideas agreed but not built yet.
 2. **Dictionary suggestions** from the same log: words you often correct right after dictating.
 3. **Timer edit:** long-press a countdown timer to change its title and time left (−1 / +1 / +5 / +10 min) or restart it, instead of the date-and-time editor.
 4. **Demo GIF or video** of the three tabs for the README.
+5. **APK releases on GitHub:** a proper release signing key (so updates install over each other), then publish each version as a GitHub Release with its RELEASE_NOTES.md entry and the APK attached; About's GitHub link can then point to Releases.
 
 ## Principles
 

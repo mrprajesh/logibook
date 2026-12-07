@@ -17,7 +17,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         DiaryEntryEntity::class,
         ReminderEntity::class,
     ],
-    version = 2,
+    version = 3,
     exportSchema = false,
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -28,8 +28,16 @@ abstract class AppDatabase : RoomDatabase() {
     companion object {
         fun create(context: Context): AppDatabase =
             Room.databaseBuilder(context.applicationContext, AppDatabase::class.java, "logibook.db")
-                .addMigrations(MIGRATION_1_2)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
                 .build()
+
+        /** Voice Diary backup ids, so restores don't duplicate notes. */
+        private val MIGRATION_2_3 = object : Migration(2, 3) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE diary_entries ADD COLUMN ext_id TEXT")
+                db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS index_diary_entries_ext_id ON diary_entries (ext_id)")
+            }
+        }
 
         /** Adds unlock tracking, the diary and reminders. */
         private val MIGRATION_1_2 = object : Migration(1, 2) {

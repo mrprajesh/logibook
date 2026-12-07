@@ -51,7 +51,9 @@ import androidx.lifecycle.lifecycleScope
 import app.logibook.LogiBookApp
 import app.logibook.ui.common.LogiBookTheme
 import app.logibook.ui.common.Serif
+import app.logibook.ui.diary.DiaryPage
 import app.logibook.ui.diary.DiaryScreen
+import app.logibook.ui.diary.DiarySettingsScreen
 import app.logibook.ui.diary.DiaryViewModel
 import app.logibook.ui.hourglass.HourGlassScreen
 import app.logibook.ui.hourglass.HourGlassViewModel
@@ -118,8 +120,13 @@ class MainActivity : ComponentActivity() {
     private fun Root() {
         var tab by rememberSaveable { mutableIntStateOf(0) }
         var settings by rememberSaveable { mutableStateOf(false) }
+        var diaryPage by rememberSaveable { mutableStateOf(DiaryPage.MENU) }
         val current = Tab.entries[tab]
-        if (settings) BackHandler { settings = false }
+        val diarySettings = settings && current == Tab.DIARY
+        fun back() {
+            if (diarySettings && diaryPage != DiaryPage.MENU) diaryPage = DiaryPage.MENU else settings = false
+        }
+        if (settings) BackHandler { back() }
         LaunchedEffect(current) { if (current == Tab.TIMER) ensureNotificationPermission() }
 
         Scaffold(
@@ -130,15 +137,19 @@ class MainActivity : ComponentActivity() {
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     if (settings) {
-                        IconButton(onClick = { settings = false }) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Back") }
+                        IconButton(onClick = ::back) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Back") }
                     }
                     Text(
-                        if (settings) "Settings" else current.title,
+                        when {
+                            diarySettings -> diaryPage.title
+                            settings -> "Settings"
+                            else -> current.title
+                        },
                         fontFamily = Serif, fontWeight = FontWeight.SemiBold, fontSize = 26.sp,
                         modifier = Modifier.weight(1f),
                     )
                     if (!settings) {
-                        IconButton(onClick = { settings = true }) {
+                        IconButton(onClick = { settings = true; diaryPage = DiaryPage.MENU }) {
                             Icon(Icons.Rounded.Settings, "Settings", tint = MaterialTheme.colorScheme.primary)
                         }
                     }
@@ -156,10 +167,11 @@ class MainActivity : ComponentActivity() {
             },
         ) { padding ->
             Box(Modifier.fillMaxSize().padding(padding)) {
-                if (settings) {
-                    val notes by diary.notes.collectAsState()
+                if (diarySettings) {
+                    DiarySettingsScreen(diary, diaryPage) { diaryPage = it }
+                } else if (settings) {
                     val app = application as LogiBookApp
-                    SettingsScreen(app.models, notes, onModelChanged = { lifecycleScope.launch { app.whisper.unload() } })
+                    SettingsScreen(app.models, onModelChanged = { lifecycleScope.launch { app.whisper.unload() } })
                 } else when (current) {
                     Tab.HOURGLASS -> HourGlassScreen(hourglass, ::openUsageAccessSettings)
                     Tab.DIARY -> DiaryScreen(diary, ::requestMic)

@@ -72,7 +72,6 @@ import app.logibook.reminders.AlarmVolume
 import app.logibook.ui.common.LocalLogiColors
 import app.logibook.ui.common.MetaStyle
 import app.logibook.ui.common.Mono
-import app.logibook.ui.diary.Note
 import app.logibook.voice.ModelStore
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -80,14 +79,13 @@ import kotlinx.coroutines.withContext
 import kotlin.math.roundToInt
 
 @Composable
-fun SettingsScreen(models: ModelStore, notes: List<Note>, onModelChanged: () -> Unit) {
+fun SettingsScreen(models: ModelStore, onModelChanged: () -> Unit) {
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         VoiceModelCard(models, onModelChanged)
         ReminderSoundCard()
-        StatisticsCard(notes)
         AboutCard()
     }
 }
@@ -279,50 +277,6 @@ private fun ReminderSoundCard() {
                 }
             },
         ) { Text(if (testing) "Playing…" else "Test sound") }
-    }
-}
-
-@Composable
-private fun StatisticsCard(notes: List<Note>) {
-    val counts = remember(notes) {
-        val map = LinkedHashMap<String, Pair<Int, Int>>()
-        notes.forEach { n ->
-            n.userLabels.forEach { map[it] = (map[it] ?: (0 to 0)).let { (m, a) -> m + 1 to a } }
-            n.autoLabels.forEach { map[it] = (map[it] ?: (0 to 0)).let { (m, a) -> m to a + 1 } }
-        }
-        map.entries.sortedWith(compareByDescending<Map.Entry<String, Pair<Int, Int>>> { it.value.first + it.value.second }.thenBy { it.key })
-    }
-    SectionCard("Diary statistics") {
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Stat("Notes", notes.size.toString(), Modifier.weight(1f))
-            Stat("Labels", counts.size.toString(), Modifier.weight(1f))
-        }
-        Text("Top 5 labels, highest first", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        val top = counts.take(5)
-        val max = top.firstOrNull()?.value?.let { it.first + it.second }?.coerceAtLeast(1) ?: 1
-        val logi = LocalLogiColors.current
-        top.forEach { (name, c) ->
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(name, fontFamily = Mono, fontSize = 13.sp, modifier = Modifier.width(96.dp), maxLines = 1)
-                Row(Modifier.weight(1f).height(12.dp).clip(RoundedCornerShape(6.dp)).background(logi.rule)) {
-                    if (c.first > 0) Box(Modifier.fillMaxHeight().weight(c.first.toFloat()).background(MaterialTheme.colorScheme.primary))
-                    if (c.second > 0) Box(Modifier.fillMaxHeight().weight(c.second.toFloat()).background(logi.auto))
-                    val rest = max - c.first - c.second
-                    if (rest > 0) Spacer(Modifier.weight(rest.toFloat()))
-                }
-                Text("  ${c.first + c.second}", fontFamily = Mono, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-        }
-        if (top.isEmpty()) Text("No labels yet.", style = MaterialTheme.typography.bodySmall)
-        else Text("■ yours   ■ auto", style = MetaStyle, color = MaterialTheme.colorScheme.onSurfaceVariant)
-    }
-}
-
-@Composable
-private fun Stat(label: String, value: String, modifier: Modifier) {
-    Column(modifier.clip(RoundedCornerShape(12.dp)).background(MaterialTheme.colorScheme.background).padding(12.dp)) {
-        Text(value, style = MaterialTheme.typography.headlineSmall)
-        Text(label.uppercase(), style = MetaStyle, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 

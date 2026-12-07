@@ -13,8 +13,17 @@ abstract class DiaryDao {
     @Query("SELECT * FROM diary_entries ORDER BY created_at DESC")
     abstract fun observeAll(): Flow<List<DiaryEntryEntity>>
 
+    @Query("SELECT * FROM diary_entries ORDER BY created_at DESC")
+    abstract suspend fun getAll(): List<DiaryEntryEntity>
+
     @Insert
     abstract suspend fun insert(entry: DiaryEntryEntity): Long
+
+    @Insert
+    abstract suspend fun insertAll(entries: List<DiaryEntryEntity>)
+
+    @Update
+    abstract suspend fun updateAll(entries: List<DiaryEntryEntity>)
 
     @Update
     abstract suspend fun update(entry: DiaryEntryEntity)

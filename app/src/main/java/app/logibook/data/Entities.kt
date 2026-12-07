@@ -54,7 +54,7 @@ data class UnlockEventEntity(
 )
 
 /** A Voice Diary note. Labels are stored space-separated and already normalized. */
-@Entity(tableName = "diary_entries", indices = [Index("created_at")])
+@Entity(tableName = "diary_entries", indices = [Index("created_at"), Index(value = ["ext_id"], unique = true)])
 data class DiaryEntryEntity(
     @PrimaryKey(autoGenerate = true) @ColumnInfo(name = "id") val id: Long = 0,
     @ColumnInfo(name = "created_at") val createdAt: Long,
@@ -63,6 +63,8 @@ data class DiaryEntryEntity(
     @ColumnInfo(name = "text") val text: String,
     @ColumnInfo(name = "user_labels") val userLabels: String,
     @ColumnInfo(name = "auto_labels") val autoLabels: String,
+    /** Id from a Voice Diary backup, kept so restoring the same backup twice doesn't duplicate notes. */
+    @ColumnInfo(name = "ext_id") val extId: String? = null,
 )
 
 @Entity(tableName = "reminders", indices = [Index(value = ["state", "trigger_at"])])

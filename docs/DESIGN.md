@@ -9,6 +9,7 @@ disabled, and diary backups are files you save yourself.
 
 Each feature or fix bumps the version shown in Settings → About and gets a line here.
 
+- **v1.12 (7 Dec 2026):** An empty diary search shows as many recent notes as fit the screen (at least 3; about 3-4 on a phone, more on a tablet) instead of the last 2.
 - **v1.11 (7 Dec 2026):** Dictation stops by itself after 30 seconds without hearing any words (Android speech and whisper), instead of listening forever.
 - **v1.10 (7 Dec 2026):** New note opens listening without the keyboard. Voice goes into the field marked "voice goes here" (Note by default; tap Title or its mic to speak the title, then voice moves to the note). Save and Cancel moved to the top; shorter note box.
 - **v1.9 (7 Dec 2026):** Countdowns only for timers under an hour; longer timers show when they ring ("Today · 3:40 PM · in 2 h").

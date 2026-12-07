@@ -66,6 +66,7 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -86,6 +87,10 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
+
+/** Space taken above and below the results (bars, search box, chips), and one note card's height. */
+private const val SEARCH_CHROME_DP = 300
+private const val NOTE_CARD_DP = 120
 
 private val FULL_FMT = DateTimeFormatter.ofPattern("d MMM yyyy, h:mm a")
 private val DAY_FMT = DateTimeFormatter.ofPattern("EEE, d MMM yyyy")
@@ -232,7 +237,10 @@ private fun SearchResults(
             n to DiaryText.score(terms, n.entity.title, n.entity.text, n.userLabels, n.autoLabels, n.keywords, n.entity.createdAt)
         }.filter { it.second > 0 }
     }
-    val shown = if (terms.isEmpty()) notes.sortedByDescending { it.entity.createdAt }.take(2)
+    // With nothing typed, show as many recent notes as fit on screen (at least 3): ~3-4 on a phone, more on a tablet.
+    val screenDp = LocalConfiguration.current.screenHeightDp
+    val recentCount = ((screenDp - SEARCH_CHROME_DP) / NOTE_CARD_DP).coerceAtLeast(3)
+    val shown = if (terms.isEmpty()) notes.sortedByDescending { it.entity.createdAt }.take(recentCount)
     else if (bestMatch) scored.sortedByDescending { it.second }.map { it.first }
     else scored.map { it.first }.sortedByDescending { it.entity.createdAt }
 

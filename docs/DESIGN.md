@@ -38,6 +38,7 @@ Ideas agreed but not built yet.
 3. **Timer edit:** long-press a countdown timer to change its title and time left (−1 / +1 / +5 / +10 min) or restart it, instead of the date-and-time editor.
 4. **Demo GIF or video** of the three tabs for the README.
 5. **APK releases on GitHub:** a proper release signing key (so updates install over each other), then publish each version as a GitHub Release with its RELEASE_NOTES.md entry and the APK attached; About's GitHub link can then point to Releases.
+6. **Declutter the Timer tab:** bring it to the Voice Diary's clean style (big mic and a short hint first; quick chips, typed input and the scheduled list kept out of the way until needed).
 
 ## Principles
 

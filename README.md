@@ -38,6 +38,16 @@ What's new: [RELEASE_NOTES.md](RELEASE_NOTES.md) · Design and change log: [docs
 - Tabs order themselves by how often you use them; the app opens on your most-used tab.
 - Local only: no `INTERNET` permission, backups disabled, data in the app's private SQLite database.
 
+## Build stats
+
+Built with Claude Code by Rajesh Pandian Muniasamy.
+
+| Time spent | Sessions | Commits | Pushes | Versions |
+|---|---|---|---|---|
+| ≈ 5 h 0 min | 2 | 40 | 7 | 1.0 → 1.18 |
+
+Details per session and push: [docs/BUILD_LOG.md](docs/BUILD_LOG.md).
+
 ## Whisper models
 
 Models are not bundled: in Settings → Voice model pick one, let the browser download it, then tap Import. Models are kept in the app's private storage (`files/models`). For a debug build you can also copy one in from a PC:

@@ -103,6 +103,10 @@ class VoiceInput(
         main.removeCallbacksAndMessages(null) // no timers left over from an earlier session
         val r = recognizer ?: SpeechRecognizer.createSpeechRecognizer(context).also { recognizer = it }
         var heardAnything = false
+        // Google sometimes shows words live, then ends with "no match"; keep the last ones seen.
+        var lastPartial = ""
+        // A one-line command keeps listening (restarting after misses) until this time.
+        val commandDeadline = System.currentTimeMillis() + COMMAND_WINDOW_MS
         val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
             .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
             .putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
@@ -118,6 +122,10 @@ class VoiceInput(
                     putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 4000L)
                     putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, 3000L)
                     putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_MINIMUM_LENGTH_MILLIS, 10_000L)
+                } else {
+                    // Commands: allow a short pause mid-phrase ("remind me… tomorrow at 6").
+                    putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 2000L)
+                    putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, 1500L)
                 }
             }
 
@@ -151,13 +159,18 @@ class VoiceInput(
 
             override fun onPartialResults(partialResults: Bundle?) {
                 val text = partialResults?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull() ?: return
-                if (text.isNotBlank()) heard()
+                if (text.isNotBlank()) {
+                    lastPartial = text
+                    heard()
+                }
                 val s = _state.value as? VoiceState.Recording ?: return
                 _state.value = s.copy(partial = text)
             }
 
             override fun onResults(results: Bundle?) {
-                val text = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull().orEmpty()
+                val text = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull()
+                    .orEmpty().ifBlank { lastPartial }
+                lastPartial = ""
                 if (text.isNotBlank()) {
                     heardAnything = true
                     heard()
@@ -169,10 +182,20 @@ class VoiceInput(
             override fun onError(error: Int) {
                 Log.i(TAG, "android speech error ${errorName(error)}")
                 when (error) {
-                    SpeechRecognizer.ERROR_NO_MATCH, SpeechRecognizer.ERROR_SPEECH_TIMEOUT -> when {
-                        !autoStop && !stopRequested -> again()
-                        heardAnything || stopRequested -> _state.value = VoiceState.Idle
-                        else -> _state.value = VoiceState.Error("Didn't catch that, try again")
+                    SpeechRecognizer.ERROR_NO_MATCH, SpeechRecognizer.ERROR_SPEECH_TIMEOUT -> {
+                        val salvaged = lastPartial
+                        lastPartial = ""
+                        if (salvaged.isNotBlank()) {
+                            heardAnything = true
+                            onText(salvaged)
+                        }
+                        when {
+                            !autoStop && !stopRequested -> again()
+                            heardAnything || stopRequested -> _state.value = VoiceState.Idle
+                            // Nothing yet: keep listening for a while before giving up.
+                            System.currentTimeMillis() < commandDeadline -> again()
+                            else -> _state.value = VoiceState.Error("Didn't catch that, try again")
+                        }
                     }
                     // Normal after stopListening()/cancel() on some phones.
                     SpeechRecognizer.ERROR_CLIENT -> if (stopRequested) _state.value = VoiceState.Idle else fallBack(error)
@@ -208,6 +231,8 @@ class VoiceInput(
         const val TAG = "VoiceInput"
         /** Dictation ends after this long without hearing any words. */
         const val SILENCE_TIMEOUT_MS = 30_000L
+        /** A one-line command (Timer) keeps trying to hear you for this long. */
+        const val COMMAND_WINDOW_MS = 12_000L
     }
 
     private fun errorName(code: Int) = when (code) {

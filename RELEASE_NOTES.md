@@ -3,6 +3,9 @@
 What changed in each version, newest first. The version is shown in Settings → About.
 Design details: [docs/DESIGN.md](docs/DESIGN.md).
 
+## 1.15
+- Timer voice no longer gives up after a few seconds with "Didn't catch that": it keeps listening for up to 12 seconds, tolerates short pauses, and keeps words it already heard.
+
 ## 1.14
 - **Voice clean-up:** filler words like "um", "uh" and "hmm" are removed from everything you dictate; edit the list in Settings.
 - **Personal dictionary:** teach LogiBook words it keeps mishearing, by voice or by typing; corrections apply to every transcript.

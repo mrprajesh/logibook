@@ -8,16 +8,38 @@
 
 A private, on-device personal logbook for Android: screen time, a voice diary, and voice timers and calendar reminders. Nothing leaves the device.
 
-See [docs/DESIGN.md](docs/DESIGN.md) for the change log.
+What's new: [RELEASE_NOTES.md](RELEASE_NOTES.md) · Design and change log: [docs/DESIGN.md](docs/DESIGN.md)
 
-Three tabs:
+## Features
 
-- **HourGlass**: screen time by day, week or month, top-10 donut, unlocks and app opens. Days with no recordings can be filled with simulated data, always marked `*` and never saved.
-- **Voice Diary**: native port of the Voice Diary web app (auto titles, `#labels` / "label work", auto labels, ranked search).
-- **Timer**: spoken timers and reminders ("remind me to call amma in 10 minutes", "pomodoro") that ring with the phone's default alarm sound.
+**HourGlass (screen time)**
+- Day, week or month view with a top-10 apps donut, daily bars, unlocks and app opens.
+- Days before install can be filled with simulated data, always marked `*` and never saved.
+- Readable app names, even for apps you've since uninstalled.
 
-Speech is transcribed on the phone by [whisper.cpp](https://github.com/ggml-org/whisper.cpp). Models are not bundled: in Settings → Voice model pick one, let the browser download it, then tap Import. Models are kept in the app's private storage (`files/models`). For a debug build you can also copy one in from a PC:
+**Voice Diary**
+- Native port of the Voice Diary web app: auto titles, `#labels` or "label work", auto labels, ranked search.
+- Opens listening; speak the title or the note, and dictation goes in at the cursor. Say "save note" to finish.
+- Diary settings: searchable labels (add, rename, delete), statistics, and JSON backup/restore in the web app's format (`created`, `updated`, `synced` per note).
 
+**Timer and reminders**
+- Countdown timers ("tea in 10 minutes", "pomodoro"); only timers under an hour show a ticking countdown.
+- Calendar reminders: "tomorrow 5 pm", "on Friday evening", "15 October 2027 at 6 am", "in 3 days".
+- Repeats: every day, weekdays, chosen weekdays, yearly (birthdays and anniversaries default to 6:30 AM).
+- Chimes for 5 seconds with the phone's alarm sound at your chosen volume, then leaves a quiet note. Long-press a reminder to edit or delete it.
+
+**Voice everywhere**
+- Android speech by default, with on-device [whisper.cpp](https://github.com/ggml-org/whisper.cpp) as the offline fallback (or "whisper only").
+- Voice clean-up: removes filler words (um, uh, hmm… editable) and applies a personal dictionary of misheard words, which you can teach by voice.
+- Whisper microphone options: mic volume and noise suppression.
+
+**General**
+- Tabs order themselves by how often you use them; the app opens on your most-used tab.
+- Local only: no `INTERNET` permission, backups disabled, data in the app's private SQLite database.
+
+## Whisper models
+
+Models are not bundled: in Settings → Voice model pick one, let the browser download it, then tap Import. Models are kept in the app's private storage (`files/models`). For a debug build you can also copy one in from a PC:
 
 ```bash
 adb push ggml-base.en.bin /data/local/tmp/

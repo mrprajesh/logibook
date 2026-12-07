@@ -11,9 +11,9 @@ breaks are not counted. Times are local (IST) and approximate to the nearest ~5 
 
 | | |
 |---|---|
-| Time spent | **≈ 5 h 0 min** over 2 sessions |
-| Commits | 40 |
-| Pushes to GitHub | 7 |
+| Time spent | **≈ 5 h 4 min** over 2 sessions |
+| Commits | 43 |
+| Pushes to GitHub | 8 |
 | Versions | 1.0 → 1.18 |
 
 ## Sessions
@@ -21,7 +21,7 @@ breaks are not counted. Times are local (IST) and approximate to the nearest ~5 
 | # | Date | From | To | Duration | What happened |
 |---|---|---|---|---|---|
 | 1 | 6–7 Dec 2026 | 22:25 | 01:20 | 2 h 55 min | Screen-time tracker, SDK setup, rename to LogiBook, three tabs, whisper.cpp, icons, Android speech, reminder volume and chime, GitHub repo |
-| 2 | 7 Dec 2026 | 07:10 | 09:17 | 2 h 05 min | Diary settings and backup, tablet install, calendar reminders and repeats, tab ordering, About, voice clean-up and dictionary, themes, docs (v1.3 → v1.18) |
+| 2 | 7 Dec 2026 | 07:10 | 09:19 | 2 h 09 min | Diary settings and backup, tablet install, calendar reminders and repeats, tab ordering, About, voice clean-up and dictionary, themes, docs (v1.3 → v1.18), build log |
 
 ## Pushes
 
@@ -34,3 +34,4 @@ breaks are not counted. Times are local (IST) and approximate to the nearest ~5 
 | 5 | 7 Dec 08:13 | `51c7812` | 1.6 |
 | 6 | 7 Dec 08:53 | `c00cc01` | 1.15 |
 | 7 | 7 Dec 09:12 | `6040367` | 1.18 |
+| 8 | 7 Dec 09:19 | this push | 1.18 + build log and README stats |

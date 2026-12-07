@@ -8,7 +8,7 @@
 
 A private, on-device personal logbook for Android: screen time, a voice diary, and voice timers and calendar reminders. Nothing leaves the device.
 
-What's new: [RELEASE_NOTES.md](RELEASE_NOTES.md) · Design and change log: [docs/DESIGN.md](docs/DESIGN.md)
+What's new: [RELEASE_NOTES.md](RELEASE_NOTES.md) · Design and change log: [docs/DESIGN.md](docs/DESIGN.md) · Time spent: [docs/BUILD_LOG.md](docs/BUILD_LOG.md)
 
 ## Features
 

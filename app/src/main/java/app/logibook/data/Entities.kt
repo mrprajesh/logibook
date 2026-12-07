@@ -77,11 +77,22 @@ data class ReminderEntity(
     @ColumnInfo(name = "created_at") val createdAt: Long,
     /** [ReminderState] name. */
     @ColumnInfo(name = "state") val state: String,
+    /** [RepeatKind] name. */
+    @ColumnInfo(name = "repeat", defaultValue = "NONE") val repeat: String = RepeatKind.NONE.name,
+    /** Weekday bit mask for [RepeatKind.WEEKLY]: bit 0 = Monday … bit 6 = Sunday. */
+    @ColumnInfo(name = "repeat_days", defaultValue = "0") val repeatDays: Int = 0,
+    /**
+     * Wall-clock date and time (ISO local date-time) for calendar reminders, so they still ring at
+     * "6:30 AM" after a time-zone change. Null for countdown timers, which are absolute.
+     */
+    @ColumnInfo(name = "local_time") val localTime: String? = null,
 )
 
 enum class ReminderKind { TIMER, REMINDER, POMODORO }
 
 enum class ReminderState { PENDING, RINGING, DONE }
+
+enum class RepeatKind { NONE, DAILY, WEEKDAYS, WEEKLY, YEARLY }
 
 /** Small key/value table for ingestion bookkeeping (e.g. the event cursor). */
 @Entity(tableName = "ingest_state", primaryKeys = ["key"])

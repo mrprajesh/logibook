@@ -2,6 +2,8 @@
 
 A private, on-device personal logbook for Android: screen time, diary, to-dos, reminders and a Pomodoro timer. Nothing leaves the device.
 
+See [docs/DESIGN.md](docs/DESIGN.md) for the change log.
+
 Three tabs:
 
 - **HourGlass**: screen time by day, week or month, top-10 donut, unlocks and app opens. Days with no recordings can be filled with simulated data, always marked `*` and never saved.

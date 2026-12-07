@@ -1,0 +1,21 @@
+# LogiBook — Design and change log
+
+LogiBook is a private, local-only Android app with three tabs: **HourGlass** (screen time),
+**Voice Diary** (a native port of the Voice Diary web app) and **Timer** (spoken timers and
+calendar reminders). Nothing leaves the phone: the app has no internet permission, backups are
+disabled, and diary backups are files you save yourself.
+
+## Change log (newest first)
+
+Each feature or fix bumps the version shown in Settings → About and gets a line here.
+
+- **v1.3 (7 Dec 2026):** Calendar reminders. Say dates ("tomorrow 5 pm", "on Friday evening", "15 October 2027 at 6 am", "in 3 days") and repeats (every day, weekdays, chosen weekdays, yearly; birthdays and anniversaries repeat yearly at 6:30 AM). Reminders more than a day away show a date instead of a countdown, a confirmation card asks for a missing title or day, a Scheduled list groups later reminders by month, and long-press opens Edit/Delete.
+- **v1.2 (7 Dec 2026):** Diary settings with exactly Labels (searchable, add/rename/delete, long-press), Statistics (top 5 labels) and Backup (JSON in the web app's format: save/copy, restore from file or pasted text). Reminder volume slider; reminders chime for 5 seconds and stop by themselves. Android speech is the default voice engine with whisper.cpp as the offline fallback. Flat sunset hourglass icon.
+- **v1.1 (6 Dec 2026):** Three tabs: HourGlass with Day/Week/Month, top-10 donut, unlocks and app opens (simulated days marked `*`); Voice Diary port; voice Timer with the phone's alarm sound; on-device whisper.cpp with an in-app model picker.
+- **v1.0 (6 Dec 2026):** Screen-time tracker: foreground sessions from UsageStatsManager stored in local SQLite, hourly and daily WorkManager aggregation, no network access.
+
+## Principles
+
+- Local only: no `INTERNET` permission; data stays in the app's private SQLite database.
+- Voice: Android's recognizer by default; whisper.cpp on the phone when offline or chosen.
+- Diary backups use the Voice Diary JSON format so they move between the web app and LogiBook.

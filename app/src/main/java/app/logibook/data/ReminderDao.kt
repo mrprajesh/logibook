@@ -15,6 +15,9 @@ abstract class ReminderDao {
     @Query("SELECT * FROM reminders WHERE state = 'PENDING'")
     abstract suspend fun getPending(): List<ReminderEntity>
 
+    @Query("SELECT * FROM reminders WHERE state = 'PENDING' AND local_time IS NOT NULL")
+    abstract suspend fun getPendingCalendar(): List<ReminderEntity>
+
     @Query("SELECT * FROM reminders WHERE id = :id")
     abstract suspend fun get(id: Long): ReminderEntity?
 

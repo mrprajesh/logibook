@@ -25,8 +25,8 @@ android {
         applicationId = "app.logibook"
         minSdk = 29
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.1"
+        versionCode = 3
+        versionName = "1.3"
 
         ndk { abiFilters += "arm64-v8a" }
         externalNativeBuild {

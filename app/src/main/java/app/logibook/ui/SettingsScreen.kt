@@ -366,12 +366,12 @@ private fun AboutCard() {
             Text("LogiBook", style = MaterialTheme.typography.headlineMedium)
             Text("Version ${BuildConfig.VERSION_NAME}")
             Text(buildAnnotatedString {
-                append("Author: ")
-                withLink(LinkAnnotation.Url("https://mrprajesh.co.in", link)) { append("Rajesh Pandian M") }
+                withLink(LinkAnnotation.Url("https://mrprajesh.co.in", link)) { append("Rajesh Pandian Muniasamy") }
             })
             Text(buildAnnotatedString {
-                withLink(LinkAnnotation.Url("https://github.com/mrprajesh/logibook", link)) { append("GitHub") }
+                withLink(LinkAnnotation.Url("https://github.com/mrprajesh/logibook/releases", link)) { append("GitHub") }
             })
+            Text("Made with ❤️ Claude", color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }

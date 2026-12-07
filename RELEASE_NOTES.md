@@ -3,6 +3,9 @@
 What changed in each version, newest first. The version is shown in Settings → About.
 Design details: [docs/DESIGN.md](docs/DESIGN.md).
 
+## 1.17
+- About refreshed: full author name, GitHub Releases link, "Made with ❤️ Claude".
+
 ## 1.16
 - **Light and dark themes:** Settings → Appearance lets you pick System (follows your phone), Light or Dark.
 

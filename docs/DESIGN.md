@@ -9,6 +9,7 @@ disabled, and diary backups are files you save yourself.
 
 Each feature or fix bumps the version shown in Settings → About and gets a line here, a user-facing entry in [RELEASE_NOTES.md](../RELEASE_NOTES.md), and a README update when it's significant.
 
+- **v1.17 (7 Dec 2026):** About shows the author's full name (linked to the website, no "Author:" label), GitHub links to the Releases page, and "Made with ❤️ Claude".
 - **v1.16 (7 Dec 2026):** Appearance setting: System (default, follows the phone), Light or Dark, applied instantly including the system bars.
 - **v1.15 (7 Dec 2026):** Timer voice is more patient: it keeps listening for up to 12 seconds instead of giving up on the first miss, allows short pauses mid-phrase, and keeps words Google showed live even when it ends with "no match" (Diary too).
 - **v1.14 (7 Dec 2026):** Voice clean-up in Settings: an editable filler-word list (um, uh, hmm…) removed from all dictation, and a personal dictionary of misheard words (teach one by voice, edit or delete) applied to every transcript and given to the recognizers as hints. Whisper microphone options: mic volume slider and noise suppression with a noise gate.

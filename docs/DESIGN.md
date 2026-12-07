@@ -9,6 +9,7 @@ disabled, and diary backups are files you save yourself.
 
 Each feature or fix bumps the version shown in Settings → About and gets a line here.
 
+- **v1.7 (7 Dec 2026):** App names in HourGlass no longer fall back to raw package ids: names are looked up for uninstalled apps too, remembered once seen, and otherwise tidied ("com.linkedin.android" → "Linkedin").
 - **v1.6 (7 Dec 2026):** Tabs are ordered by how often you open them (recent use counts most) and the app opens on the most-used one; the order only changes at app start. Settings has a switch and Reset. About is shorter and centred: name, version, author and GitHub links.
 - **v1.5 (7 Dec 2026):** About links to the source code on GitHub (github.com/mrprajesh/logibook). README shows screenshots of the three tabs.
 - **v1.4 (7 Dec 2026):** Only countdown timers tick. Reminders set for a date or clock time always show when they ring ("Tomorrow · 6:30 AM · in 22 h"), even within 24 hours.

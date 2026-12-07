@@ -108,15 +108,47 @@ fun formatDuration(ms: Long): String {
     }
 }
 
+/** Turns a package name into something readable when the app's real name is unknown. */
+object AppNames {
+    private val GENERIC = setOf(
+        "com", "org", "net", "in", "co", "io", "android", "app", "apps", "mobile", "client",
+        "google", "gms", "prod", "release", "lite", "free", "pro",
+    )
+
+    /** "com.linkedin.android" -> "Linkedin", "com.google.android.youtube" -> "Youtube". */
+    fun fromPackage(pkg: String): String {
+        val part = pkg.split('.').firstOrNull { it.lowercase() !in GENERIC && it.isNotBlank() } ?: pkg.substringAfterLast('.')
+        return part.replaceFirstChar { it.uppercase() }
+    }
+}
+
+/**
+ * App names for package names. Tries Android (including uninstalled apps whose files the phone
+ * keeps), then names remembered from earlier lookups, so uninstalled apps keep their name in the
+ * history, and finally a tidied package name.
+ */
 class LabelResolver(private val context: Context) {
     private val cache = ConcurrentHashMap<String, String>()
+    private val remembered = context.getSharedPreferences("app_labels", Context.MODE_PRIVATE)
 
     fun label(pkg: String): String = cache.getOrPut(pkg) {
-        try {
+        val live = try {
             val pm = context.packageManager
-            pm.getApplicationLabel(pm.getApplicationInfo(pkg, 0)).toString()
+            val flags = PackageManager.MATCH_UNINSTALLED_PACKAGES
+            val info = if (android.os.Build.VERSION.SDK_INT >= 33) {
+                pm.getApplicationInfo(pkg, PackageManager.ApplicationInfoFlags.of(flags.toLong()))
+            } else {
+                @Suppress("DEPRECATION") pm.getApplicationInfo(pkg, flags)
+            }
+            pm.getApplicationLabel(info).toString().takeIf { it.isNotBlank() && it != pkg }
         } catch (_: PackageManager.NameNotFoundException) {
-            pkg
+            null
+        }
+        if (live != null) {
+            if (remembered.getString(pkg, null) != live) remembered.edit().putString(pkg, live).apply()
+            live
+        } else {
+            remembered.getString(pkg, null) ?: AppNames.fromPackage(pkg)
         }
     }
 }

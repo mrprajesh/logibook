@@ -69,6 +69,8 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -76,6 +78,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.logibook.diary.DiaryText
+import app.logibook.diary.Dictation
 import app.logibook.ui.common.BigMicButton
 import app.logibook.ui.common.LocalLogiColors
 import app.logibook.ui.common.MetaStyle
@@ -131,7 +134,7 @@ fun DiaryScreen(vm: DiaryViewModel, requestMic: (() -> Unit) -> Unit) {
             onCancelEdit = { editing = false; vm.voice.cancel() },
             onSave = { title, text -> vm.update(viewed, text, title); editing = false },
             onDelete = { vm.delete(viewed); viewId = -1 },
-            onDictate = { draft, set -> requestMic { vm.voice.toggle(autoStop = false) { heard -> set(vm.applyDictation(draft(), heard).first) } } },
+            onDictate = { insert -> requestMic { vm.voice.toggle(autoStop = false) { heard -> insert(vm.applyDictation("", heard).first) } } },
         )
         return
     }
@@ -368,6 +371,12 @@ private fun Labels(user: List<String>, auto: List<String>) {
 
 private enum class VoiceTarget { TITLE, BODY }
 
+/** Puts dictated words at the field's cursor (or over its selection) and moves the cursor after them. */
+private fun insertAtCursor(field: TextFieldValue, spoken: String): TextFieldValue {
+    val r = Dictation.insert(field.text, field.selection.min, field.selection.max, spoken)
+    return TextFieldValue(r.text, TextRange(r.cursor))
+}
+
 /**
  * New-note sheet. Opens listening, without the keyboard. Speech goes into the field marked
  * "voice goes here": Description by default; tap Title (or its mic) to speak the title, after which
@@ -379,28 +388,30 @@ private fun CaptureSheet(
     vm: DiaryViewModel, voiceState: VoiceState, autoStart: Boolean, onStarted: () -> Unit,
     requestMic: (() -> Unit) -> Unit, onDismiss: () -> Unit,
 ) {
-    var title by rememberSaveable { mutableStateOf("") }
-    var text by rememberSaveable { mutableStateOf("") }
+    // TextFieldValue keeps the cursor, so dictation lands where the cursor is, not just at the end.
+    var titleField by rememberSaveable(stateSaver = TextFieldValue.Saver) { mutableStateOf(TextFieldValue("")) }
+    var bodyField by rememberSaveable(stateSaver = TextFieldValue.Saver) { mutableStateOf(TextFieldValue("")) }
+    val title = titleField.text
+    val text = bodyField.text
     var target by rememberSaveable { mutableStateOf(VoiceTarget.BODY) }
     val recording = voiceState is VoiceState.Recording
     fun save() {
-        if (text.isNotBlank()) {
-            vm.add(text, title)
+        if (bodyField.text.isNotBlank()) {
+            vm.add(bodyField.text, titleField.text)
             onDismiss()
         }
     }
     fun onHeard(heard: String) {
+        val (spoken, wantsSave) = vm.applyDictation("", heard)
         if (target == VoiceTarget.TITLE) {
-            val (spoken, wantsSave) = vm.applyDictation("", heard)
-            title = listOf(title.trim(), spoken.trim().trimEnd('.')).filter { it.isNotEmpty() }.joinToString(" ")
-                .replaceFirstChar { it.uppercase() }
+            titleField = insertAtCursor(titleField, spoken.trim().trimEnd('.')).let {
+                it.copy(text = it.text.replaceFirstChar { c -> c.uppercase() })
+            }
             target = VoiceTarget.BODY // title said; the rest goes to the note
-            if (wantsSave) save()
         } else {
-            val (next, wantsSave) = vm.applyDictation(text, heard)
-            text = next
-            if (wantsSave) save()
+            bodyField = insertAtCursor(bodyField, spoken)
         }
+        if (wantsSave) save()
     }
     fun dictate() = vm.voice.toggle(autoStop = false) { onHeard(it) }
     fun speakInto(t: VoiceTarget) {
@@ -433,7 +444,7 @@ private fun CaptureSheet(
                 VoiceStatus(voiceState, "Tap the mic and speak. Say “save note” to finish.", Modifier.weight(1f))
             }
             OutlinedTextField(
-                value = title, onValueChange = { title = it }, singleLine = true,
+                value = titleField, onValueChange = { titleField = it }, singleLine = true,
                 label = { Text("Title (optional)") },
                 placeholder = { Text("Made from your words if blank") },
                 trailingIcon = { IconButton(onClick = { speakInto(VoiceTarget.TITLE) }) { Icon(Icons.Rounded.Mic, "Speak the title") } },
@@ -442,7 +453,7 @@ private fun CaptureSheet(
                 modifier = Modifier.fillMaxWidth().onFocusChanged { if (it.isFocused) target = VoiceTarget.TITLE },
             )
             OutlinedTextField(
-                value = text, onValueChange = { text = it },
+                value = bodyField, onValueChange = { bodyField = it },
                 label = { Text("Note") },
                 placeholder = { Text("Speak or type. Add labels with #hashtags, or say “label work”.") },
                 trailingIcon = { IconButton(onClick = { speakInto(VoiceTarget.BODY) }) { Icon(Icons.Rounded.Mic, "Speak the note") } },
@@ -489,11 +500,12 @@ private fun FullNote(
     note: Note, editing: Boolean, voiceState: VoiceState,
     onBack: () -> Unit, onEdit: () -> Unit, onCancelEdit: () -> Unit,
     onSave: (String, String) -> Unit, onDelete: () -> Unit,
-    onDictate: (draft: () -> String, set: (String) -> Unit) -> Unit,
+    onDictate: (insert: (String) -> Unit) -> Unit,
 ) {
     var confirm by remember { mutableStateOf(false) }
     var title by remember(note.id, editing) { mutableStateOf(note.entity.title) }
-    var text by remember(note.id, editing) { mutableStateOf(note.entity.text) }
+    var body by remember(note.id, editing) { mutableStateOf(TextFieldValue(note.entity.text, TextRange(note.entity.text.length))) }
+    val text = body.text
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.padding(horizontal = 4.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Close note", tint = MaterialTheme.colorScheme.primary) }
@@ -507,12 +519,12 @@ private fun FullNote(
                 Text("Edit note", fontFamily = Serif, fontWeight = FontWeight.SemiBold, fontSize = 30.sp)
                 OutlinedTextField(value = title, onValueChange = { title = it }, singleLine = true, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth())
                 OutlinedTextField(
-                    value = text, onValueChange = { text = it }, shape = RoundedCornerShape(12.dp),
+                    value = body, onValueChange = { body = it }, shape = RoundedCornerShape(12.dp),
                     textStyle = MaterialTheme.typography.bodyLarge.copy(fontSize = 17.sp),
                     modifier = Modifier.fillMaxWidth().heightIn(min = 240.dp),
                 )
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    SmallMic(voiceState) { onDictate({ text }, { text = it }) }
+                    SmallMic(voiceState) { onDictate { spoken -> body = insertAtCursor(body, spoken) } }
                     Spacer(Modifier.size(12.dp))
                     VoiceStatus(voiceState, "Tap to dictate more", Modifier.weight(1f))
                 }

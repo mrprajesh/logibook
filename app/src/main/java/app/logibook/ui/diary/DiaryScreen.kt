@@ -89,8 +89,8 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 
 /** Space taken above and below the results (bars, search box, chips), and one note card's height. */
-private const val SEARCH_CHROME_DP = 300
-private const val NOTE_CARD_DP = 120
+private const val SEARCH_CHROME_DP = 320
+private const val NOTE_CARD_DP = 140
 
 private val FULL_FMT = DateTimeFormatter.ofPattern("d MMM yyyy, h:mm a")
 private val DAY_FMT = DateTimeFormatter.ofPattern("EEE, d MMM yyyy")

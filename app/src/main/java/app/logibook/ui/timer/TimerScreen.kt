@@ -82,7 +82,7 @@ import java.time.LocalDateTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 
-private const val DAY_MS = 24 * 60 * 60 * 1000L
+private const val HOUR_MS = 60 * 60 * 1000L
 private val MONTH_FMT = DateTimeFormatter.ofPattern("MMMM yyyy")
 
 private fun localOf(r: ReminderEntity): LocalDateTime =
@@ -199,8 +199,8 @@ private fun UpcomingCard(r: ReminderEntity, now: Long, onLongPress: () -> Unit) 
     val remaining = r.triggerAt - now
     val total = (r.triggerAt - r.createdAt).coerceAtLeast(1)
     val repeat = Recurrence.describe(RepeatKind.valueOf(r.repeat), r.repeatDays)
-    // Only countdown timers tick; anything set for a date or clock time shows when it rings.
-    val soon = r.localTime == null && remaining < DAY_MS
+    // Only timers under an hour tick; everything else (longer timers, dates, clock times) shows when it rings.
+    val soon = r.localTime == null && remaining < HOUR_MS
     Card(
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest),
         border = BorderStroke(1.dp, LocalLogiColors.current.rule),

@@ -45,6 +45,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Slider
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -61,7 +62,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextLinkStyles
+import androidx.compose.ui.text.withLink
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
@@ -79,13 +83,14 @@ import kotlinx.coroutines.withContext
 import kotlin.math.roundToInt
 
 @Composable
-fun SettingsScreen(models: ModelStore, onModelChanged: () -> Unit) {
+fun SettingsScreen(models: ModelStore, tabOrder: TabOrder, onModelChanged: () -> Unit) {
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         VoiceModelCard(models, onModelChanged)
         ReminderSoundCard()
+        TabsCard(tabOrder)
         AboutCard()
     }
 }
@@ -285,26 +290,48 @@ private fun ReminderSoundCard() {
 }
 
 @Composable
+private fun TabsCard(tabOrder: TabOrder) {
+    var on by remember { mutableStateOf(tabOrder.enabled) }
+    var note by remember { mutableStateOf<String?>(null) }
+    SectionCard("Tabs") {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text("Order tabs by how often I use them")
+                Text(
+                    "Your most-used tab comes first and LogiBook opens on it. The order updates when the app starts, never while you're using it.",
+                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Switch(checked = on, onCheckedChange = { on = it; tabOrder.enabled = it; note = "Takes effect next time you open LogiBook." })
+        }
+        TextButton(onClick = { tabOrder.reset(); note = "Back to HourGlass, Diary, Timer next time you open LogiBook." }, contentPadding = PaddingValues(0.dp)) {
+            Text("Reset order")
+        }
+        note?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
+    }
+}
+
+@Composable
 private fun AboutCard() {
-    val uri = LocalUriHandler.current
-    SectionCard("About") {
-        Text("LogiBook ${BuildConfig.VERSION_NAME}", fontWeight = FontWeight.Medium)
-        Text("HourGlass screen time, Voice Diary and voice timers. Everything stays on this phone.", style = MaterialTheme.typography.bodySmall)
-        Text("Creator: Rajesh Pandian M")
-        TextButton(onClick = { uri.openUri("https://mrprajesh.co.in") }, contentPadding = PaddingValues(0.dp)) {
-            Text("mrprajesh.co.in", textDecoration = TextDecoration.Underline)
+    val link = TextLinkStyles(SpanStyle(color = MaterialTheme.colorScheme.primary, textDecoration = TextDecoration.Underline))
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest),
+    ) {
+        Column(
+            Modifier.fillMaxWidth().padding(vertical = 20.dp, horizontal = 16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            Text("LogiBook", style = MaterialTheme.typography.headlineMedium)
+            Text("Version ${BuildConfig.VERSION_NAME}")
+            Text(buildAnnotatedString {
+                append("Author: ")
+                withLink(LinkAnnotation.Url("https://mrprajesh.co.in", link)) { append("Rajesh Pandian M") }
+            })
+            Text(buildAnnotatedString {
+                withLink(LinkAnnotation.Url("https://github.com/mrprajesh/logibook", link)) { append("GitHub") }
+            })
         }
-        Text("Source code:", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        TextButton(onClick = { uri.openUri("https://github.com/mrprajesh/logibook") }, contentPadding = PaddingValues(0.dp)) {
-            Text("github.com/mrprajesh/logibook", textDecoration = TextDecoration.Underline)
-        }
-        Text(
-            buildAnnotatedString {
-                append("Made with ")
-                pushStyle(SpanStyle(color = Color(0xFFD64545))); append("♥"); pop()
-                append(" Claude")
-            },
-            fontFamily = Mono, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
     }
 }

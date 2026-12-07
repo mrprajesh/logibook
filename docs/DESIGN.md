@@ -9,6 +9,7 @@ disabled, and diary backups are files you save yourself.
 
 Each feature or fix bumps the version shown in Settings → About and gets a line here.
 
+- **v1.6 (7 Dec 2026):** Tabs are ordered by how often you open them (recent use counts most) and the app opens on the most-used one; the order only changes at app start. Settings has a switch and Reset. About is shorter and centred: name, version, author and GitHub links.
 - **v1.5 (7 Dec 2026):** About links to the source code on GitHub (github.com/mrprajesh/logibook). README shows screenshots of the three tabs.
 - **v1.4 (7 Dec 2026):** Only countdown timers tick. Reminders set for a date or clock time always show when they ring ("Tomorrow · 6:30 AM · in 22 h"), even within 24 hours.
 - **v1.3 (7 Dec 2026):** Calendar reminders. Say dates ("tomorrow 5 pm", "on Friday evening", "15 October 2027 at 6 am", "in 3 days") and repeats (every day, weekdays, chosen weekdays, yearly; birthdays and anniversaries repeat yearly at 6:30 AM). Reminders more than a day away show a date instead of a countdown, a confirmation card asks for a missing title or day, a Scheduled list groups later reminders by month, and long-press opens Edit/Delete.

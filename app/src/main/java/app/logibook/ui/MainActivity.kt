@@ -38,6 +38,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -61,10 +62,10 @@ import app.logibook.ui.timer.TimerScreen
 import app.logibook.ui.timer.TimerViewModel
 import kotlinx.coroutines.launch
 
-private enum class Tab(val title: String, val icon: ImageVector) {
-    HOURGLASS("HourGlass", Icons.Rounded.HourglassTop),
-    DIARY("Voice Diary", Icons.Rounded.AutoStories),
-    TIMER("Timer", Icons.Rounded.Alarm),
+private enum class Tab(val key: String, val title: String, val icon: ImageVector) {
+    HOURGLASS("hourglass", "HourGlass", Icons.Rounded.HourglassTop),
+    DIARY("diary", "Voice Diary", Icons.Rounded.AutoStories),
+    TIMER("timer", "Timer", Icons.Rounded.Alarm),
 }
 
 class MainActivity : ComponentActivity() {
@@ -118,10 +119,13 @@ class MainActivity : ComponentActivity() {
 
     @Composable
     private fun Root() {
+        val app = application as LogiBookApp
+        val tabs = remember { app.launchTabs.mapNotNull { k -> Tab.entries.firstOrNull { it.key == k } } }
         var tab by rememberSaveable { mutableIntStateOf(0) }
         var settings by rememberSaveable { mutableStateOf(false) }
         var diaryPage by rememberSaveable { mutableStateOf(DiaryPage.MENU) }
-        val current = Tab.entries[tab]
+        val current = tabs[tab]
+        LaunchedEffect(current) { app.tabOrder.record(current.key) }
         val diarySettings = settings && current == Tab.DIARY
         fun back() {
             if (diarySettings && diaryPage != DiaryPage.MENU) diaryPage = DiaryPage.MENU else settings = false
@@ -157,7 +161,7 @@ class MainActivity : ComponentActivity() {
             },
             bottomBar = {
                 if (!settings) NavigationBar {
-                    Tab.entries.forEachIndexed { i, t ->
+                    tabs.forEachIndexed { i, t ->
                         NavigationBarItem(
                             selected = i == tab, onClick = { tab = i },
                             icon = { Icon(t.icon, null) }, label = { Text(t.title.substringAfterLast(' ')) },
@@ -170,8 +174,7 @@ class MainActivity : ComponentActivity() {
                 if (diarySettings) {
                     DiarySettingsScreen(diary, diaryPage) { diaryPage = it }
                 } else if (settings) {
-                    val app = application as LogiBookApp
-                    SettingsScreen(app.models, onModelChanged = { lifecycleScope.launch { app.whisper.unload() } })
+                    SettingsScreen(app.models, app.tabOrder, onModelChanged = { lifecycleScope.launch { app.whisper.unload() } })
                 } else when (current) {
                     Tab.HOURGLASS -> HourGlassScreen(hourglass, ::openUsageAccessSettings)
                     Tab.DIARY -> DiaryScreen(diary, ::requestMic)

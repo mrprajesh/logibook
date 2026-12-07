@@ -5,6 +5,7 @@ import app.logibook.data.AppDatabase
 import app.logibook.diary.DiaryRepository
 import app.logibook.reminders.AlarmNotifications
 import app.logibook.reminders.ReminderRepository
+import app.logibook.ui.TabOrder
 import app.logibook.usage.UsageEventReader
 import app.logibook.usage.UsageRepository
 import app.logibook.voice.ModelStore
@@ -25,6 +26,10 @@ class LogiBookApp : Application() {
     val diary: DiaryRepository by lazy { DiaryRepository(this, database.diaryDao()) }
     val models: ModelStore by lazy { ModelStore(this) }
     val whisper: WhisperEngine by lazy { WhisperEngine(models) }
+    val tabOrder: TabOrder by lazy { TabOrder(this, listOf("hourglass", "diary", "timer")) }
+
+    /** Tab order for this run of the app: worked out once, so tabs never move while it's open. */
+    val launchTabs: List<String> by lazy { tabOrder.orderForLaunch() }
 
     override fun onCreate() {
         super.onCreate()

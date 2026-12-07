@@ -62,7 +62,14 @@ class DiaryRepository(context: Context, private val dao: DiaryDao) {
         customLabels = customLabels - name
     }
 
-    suspend fun exportJson(): String = DiaryBackup.export(dao.getAll())
+    /** Exports every note and marks them as synced now. */
+    suspend fun exportJson(): String {
+        val now = java.time.Instant.now()
+        val all = dao.getAll()
+        val json = DiaryBackup.export(all, now)
+        dao.updateAll(all.map { it.copy(syncedAt = now.toEpochMilli()) })
+        return json
+    }
 
     data class RestoreResult(val added: Int, val replaced: Int)
 

@@ -65,6 +65,8 @@ data class DiaryEntryEntity(
     @ColumnInfo(name = "auto_labels") val autoLabels: String,
     /** Id from a Voice Diary backup, kept so restoring the same backup twice doesn't duplicate notes. */
     @ColumnInfo(name = "ext_id") val extId: String? = null,
+    /** When the note was last included in a backup (exported or copied); null if never. */
+    @ColumnInfo(name = "synced_at") val syncedAt: Long? = null,
 )
 
 @Entity(tableName = "reminders", indices = [Index(value = ["state", "trigger_at"])])

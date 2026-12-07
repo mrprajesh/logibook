@@ -7,8 +7,9 @@ import java.time.Instant
 
 /**
  * Backups in the Voice Diary web app's format, so they move both ways between the two apps:
- * `{"app":"voice-diary","version":1,"exported":"…","notes":[{id, created, updated?, title, text,
- * userLabels, autoLabels, keywords, urls}]}`. Restore also accepts a bare array of notes and text
+ * `{"app":"voice-diary","version":1,"exported":"…","notes":[{id, created, updated, synced, title,
+ * text, userLabels, autoLabels, keywords, urls}]}`. Dates are milliseconds since 1970, like the web
+ * app; `updated` is null for a note never edited, `synced` is when the note was last backed up. Restore also accepts a bare array of notes and text
  * wrapped in the emailed "BEGIN/END VOICE DIARY BACKUP" lines.
  */
 object DiaryBackup {
@@ -23,7 +24,8 @@ object DiaryBackup {
                 JSONObject()
                     .put("id", backupId(e))
                     .put("created", e.createdAt)
-                    .apply { e.updatedAt?.let { put("updated", it) } }
+                    .put("updated", e.updatedAt ?: JSONObject.NULL)
+                    .put("synced", now.toEpochMilli())
                     .put("title", e.title)
                     .put("text", e.text)
                     .put("userLabels", JSONArray(DiaryText.splitLabels(e.userLabels)))
@@ -66,6 +68,7 @@ object DiaryBackup {
                 DiaryEntryEntity(
                     createdAt = n.optLong("created", now),
                     updatedAt = if (n.has("updated") && !n.isNull("updated")) n.optLong("updated") else null,
+                    syncedAt = if (n.has("synced") && !n.isNull("synced")) n.optLong("synced") else null,
                     title = n.optString("title").ifBlank { DiaryText.makeTitle(body) },
                     text = body,
                     userLabels = DiaryText.joinLabels(labels("userLabels")),

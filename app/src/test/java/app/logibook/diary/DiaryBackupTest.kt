@@ -25,7 +25,8 @@ class DiaryBackupTest {
         assertEquals(1_700_000_000_000, n.getLong("created"))
         assertEquals("work", n.getJSONArray("userLabels").getString(0))
         assertEquals("https://x.dev/a", n.getJSONArray("urls").getString(0))
-        assertEquals(false, n.has("updated"))
+        assertEquals(true, n.isNull("updated"))
+        assertEquals(Instant.parse("2026-12-07T00:00:00Z").toEpochMilli(), n.getLong("synced"))
     }
 
     @Test
@@ -37,6 +38,7 @@ class DiaryBackupTest {
         assertEquals("work", back.entry.userLabels)
         assertEquals("link review", back.entry.autoLabels)
         assertNull(back.entry.updatedAt)
+        assertEquals(true, back.entry.syncedAt != null)
     }
 
     @Test
@@ -48,6 +50,14 @@ class DiaryBackupTest {
         assertEquals("m3x9ab", n.entry.extId)
         assertEquals("family", n.entry.userLabels)
         assertEquals("Call amma emi", n.entry.title)
+    }
+
+    @Test
+    fun keepsAllThreeDates() {
+        val n = DiaryBackup.parse("""[{"id":"a","text":"x","created":1,"updated":2,"synced":3}]""").single().entry
+        assertEquals(1L, n.createdAt)
+        assertEquals(2L, n.updatedAt)
+        assertEquals(3L, n.syncedAt)
     }
 
     @Test

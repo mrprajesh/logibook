@@ -124,11 +124,16 @@ class MainActivity : ComponentActivity() {
         var tab by rememberSaveable { mutableIntStateOf(0) }
         var settings by rememberSaveable { mutableStateOf(false) }
         var diaryPage by rememberSaveable { mutableStateOf(DiaryPage.MENU) }
+        var settingsPage by rememberSaveable { mutableStateOf(SettingsPage.MAIN) }
         val current = tabs[tab]
         LaunchedEffect(current) { app.tabOrder.record(current.key) }
         val diarySettings = settings && current == Tab.DIARY
         fun back() {
-            if (diarySettings && diaryPage != DiaryPage.MENU) diaryPage = DiaryPage.MENU else settings = false
+            when {
+                diarySettings && diaryPage != DiaryPage.MENU -> diaryPage = DiaryPage.MENU
+                !diarySettings && settingsPage != SettingsPage.MAIN -> settingsPage = SettingsPage.MAIN
+                else -> settings = false
+            }
         }
         if (settings) BackHandler { back() }
         LaunchedEffect(current) { if (current == Tab.TIMER) ensureNotificationPermission() }
@@ -146,14 +151,14 @@ class MainActivity : ComponentActivity() {
                     Text(
                         when {
                             diarySettings -> diaryPage.title
-                            settings -> "Settings"
+                            settings -> settingsPage.title
                             else -> current.title
                         },
                         fontFamily = Serif, fontWeight = FontWeight.SemiBold, fontSize = 26.sp,
                         modifier = Modifier.weight(1f),
                     )
                     if (!settings) {
-                        IconButton(onClick = { settings = true; diaryPage = DiaryPage.MENU }) {
+                        IconButton(onClick = { settings = true; diaryPage = DiaryPage.MENU; settingsPage = SettingsPage.MAIN }) {
                             Icon(Icons.Rounded.Settings, "Settings", tint = MaterialTheme.colorScheme.primary)
                         }
                     }
@@ -174,7 +179,10 @@ class MainActivity : ComponentActivity() {
                 if (diarySettings) {
                     DiarySettingsScreen(diary, diaryPage) { diaryPage = it }
                 } else if (settings) {
-                    SettingsScreen(app.models, app.tabOrder, onModelChanged = { lifecycleScope.launch { app.whisper.unload() } })
+                    SettingsScreen(
+                        app.models, app.tabOrder, app.voiceSettings, settingsPage, { settingsPage = it }, ::requestMic,
+                        onModelChanged = { lifecycleScope.launch { app.whisper.unload() } },
+                    )
                 } else when (current) {
                     Tab.HOURGLASS -> HourGlassScreen(hourglass, ::openUsageAccessSettings)
                     Tab.DIARY -> DiaryScreen(diary, ::requestMic)

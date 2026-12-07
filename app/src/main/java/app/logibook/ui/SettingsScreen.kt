@@ -77,18 +77,34 @@ import app.logibook.ui.common.LocalLogiColors
 import app.logibook.ui.common.MetaStyle
 import app.logibook.ui.common.Mono
 import app.logibook.voice.ModelStore
+import app.logibook.voice.VoiceSettings
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlin.math.roundToInt
 
 @Composable
-fun SettingsScreen(models: ModelStore, tabOrder: TabOrder, onModelChanged: () -> Unit) {
+fun SettingsScreen(
+    models: ModelStore,
+    tabOrder: TabOrder,
+    voice: VoiceSettings,
+    page: SettingsPage,
+    onPage: (SettingsPage) -> Unit,
+    requestMic: (() -> Unit) -> Unit,
+    onModelChanged: () -> Unit,
+) {
+    when (page) {
+        SettingsPage.FILLERS -> return FillersPage(voice)
+        SettingsPage.DICTIONARY -> return DictionaryPage(voice, requestMic)
+        SettingsPage.MAIN -> Unit
+    }
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         VoiceModelCard(models, onModelChanged)
+        VoiceCleanupCard(voice, onPage)
+        MicrophoneCard(voice)
         ReminderSoundCard()
         TabsCard(tabOrder)
         AboutCard()

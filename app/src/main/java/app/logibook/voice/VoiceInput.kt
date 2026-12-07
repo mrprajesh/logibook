@@ -36,6 +36,7 @@ class VoiceInput(
     private val scope: CoroutineScope,
     private val engine: WhisperEngine,
     private val models: ModelStore,
+    private val settings: VoiceSettings,
 ) {
     private val recorder = AudioRecorder()
     private var job: Job? = null
@@ -49,7 +50,12 @@ class VoiceInput(
      * Tap once to start, again to stop. [autoStop] ends after one utterance (commands);
      * without it dictation keeps going, delivering each sentence to [onText], until stopped.
      */
-    fun toggle(autoStop: Boolean, prompt: String? = null, onText: (String) -> Unit) {
+    fun toggle(autoStop: Boolean, prompt: String? = null, raw: Boolean = false, onText: (String) -> Unit) {
+        // Unless [raw] (used when teaching the dictionary), drop fillers and apply the dictionary.
+        val deliver: (String) -> Unit = { heard ->
+            val text = if (raw) heard.trim() else settings.clean(heard)
+            if (text.isNotEmpty()) onText(text)
+        }
         when (val s = _state.value) {
             is VoiceState.Recording -> stop(s.engine)
             VoiceState.Transcribing -> Unit
@@ -61,9 +67,9 @@ class VoiceInput(
                 // always reads as offline. Android speech reports a network error when it truly
                 // can't work, and we fall back to whisper then.
                 if (!models.whisperOnly && native) {
-                    startNative(autoStop, prompt, onText)
+                    startNative(autoStop, prompt, deliver)
                 } else {
-                    startWhisper(autoStop, prompt, onText, note = null)
+                    startWhisper(autoStop, prompt, deliver, note = null)
                 }
             }
         }
@@ -102,6 +108,11 @@ class VoiceInput(
             .putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
             .putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1)
             .apply {
+                // Nudge the recognizer towards words from the personal dictionary.
+                val hints = settings.dictionary.values.distinct()
+                if (hints.isNotEmpty() && android.os.Build.VERSION.SDK_INT >= 33) {
+                    putStringArrayListExtra(RecognizerIntent.EXTRA_BIASING_STRINGS, ArrayList(hints))
+                }
                 if (!autoStop) {
                     // Dictation: let natural pauses pass before a segment ends (honoured by Google's recognizer).
                     putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 4000L)
@@ -223,6 +234,8 @@ class VoiceInput(
         job = scope.launch {
             _state.value = VoiceState.Recording(0f, SpeechEngine.WHISPER, note = note)
             val audio = recorder.record(
+                gain = settings.micGain,
+                suppressNoise = settings.noiseSuppression,
                 maxMs = if (autoStop) 15_000 else 5 * 60_000,
                 stopOnSilenceMs = if (autoStop) 1_500 else SILENCE_TIMEOUT_MS,
                 startTimeoutMs = if (autoStop) 10_000 else SILENCE_TIMEOUT_MS,
@@ -235,7 +248,9 @@ class VoiceInput(
                 return@launch
             }
             _state.value = VoiceState.Transcribing
-            runCatching { engine.transcribe(audio, prompt) }
+            val words = settings.dictionary.values.distinct()
+            val fullPrompt = listOfNotNull(prompt, words.takeIf { it.isNotEmpty() }?.joinToString(", ", postfix = ".")).joinToString(" ").ifEmpty { null }
+            runCatching { engine.transcribe(audio, fullPrompt) }
                 .onSuccess {
                     if (!it.isNullOrBlank()) {
                         _state.value = VoiceState.Idle

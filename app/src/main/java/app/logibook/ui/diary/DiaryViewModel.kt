@@ -28,7 +28,7 @@ class DiaryViewModel(app: Application) : AndroidViewModel(app) {
 
     private val logi = app as LogiBookApp
     private val dao = logi.database.diaryDao()
-    val voice = VoiceInput(app, viewModelScope, logi.whisper, logi.models)
+    val voice = VoiceInput(app, viewModelScope, logi.whisper, logi.models, logi.voiceSettings)
 
     val notes: StateFlow<List<Note>> = dao.observeAll().map { list ->
         list.map { e ->

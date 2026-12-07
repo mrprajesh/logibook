@@ -9,6 +9,7 @@ import app.logibook.ui.TabOrder
 import app.logibook.usage.UsageEventReader
 import app.logibook.usage.UsageRepository
 import app.logibook.voice.ModelStore
+import app.logibook.voice.VoiceSettings
 import app.logibook.voice.WhisperEngine
 import app.logibook.work.WorkScheduler
 import kotlinx.coroutines.CoroutineScope
@@ -26,6 +27,7 @@ class LogiBookApp : Application() {
     val diary: DiaryRepository by lazy { DiaryRepository(this, database.diaryDao()) }
     val models: ModelStore by lazy { ModelStore(this) }
     val whisper: WhisperEngine by lazy { WhisperEngine(models) }
+    val voiceSettings: VoiceSettings by lazy { VoiceSettings(this) }
     val tabOrder: TabOrder by lazy { TabOrder(this, listOf("hourglass", "diary", "timer")) }
 
     /** Tab order for this run of the app: worked out once, so tabs never move while it's open. */

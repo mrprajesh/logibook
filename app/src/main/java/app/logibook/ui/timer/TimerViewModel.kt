@@ -26,7 +26,7 @@ class TimerViewModel(app: Application) : AndroidViewModel(app) {
 
     private val logi = app as LogiBookApp
     private val repo = logi.reminders
-    val voice = VoiceInput(app, viewModelScope, logi.whisper, logi.models)
+    val voice = VoiceInput(app, viewModelScope, logi.whisper, logi.models, logi.voiceSettings)
 
     val active: StateFlow<List<ReminderEntity>> = repo.observeActive()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())

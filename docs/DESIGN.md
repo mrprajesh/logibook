@@ -9,6 +9,7 @@ disabled, and diary backups are files you save yourself.
 
 Each feature or fix bumps the version shown in Settings → About and gets a line here.
 
+- **v1.14 (7 Dec 2026):** Voice clean-up in Settings: an editable filler-word list (um, uh, hmm…) removed from all dictation, and a personal dictionary of misheard words (teach one by voice, edit or delete) applied to every transcript and given to the recognizers as hints. Whisper microphone options: mic volume slider and noise suppression with a noise gate.
 - **v1.13 (7 Dec 2026):** Dictation goes in at the cursor (or replaces selected text) in the New note and Edit note boxes, so you can add a sentence between two others; with no cursor placed it still adds to the end.
 - **v1.12 (7 Dec 2026):** An empty diary search shows as many recent notes as fit the screen (at least 3; about 3-4 on a phone, more on a tablet) instead of the last 2.
 - **v1.11 (7 Dec 2026):** Dictation stops by itself after 30 seconds without hearing any words (Android speech and whisper), instead of listening forever.

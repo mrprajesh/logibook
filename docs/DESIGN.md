@@ -9,6 +9,7 @@ disabled, and diary backups are files you save yourself.
 
 Each feature or fix bumps the version shown in Settings → About and gets a line here.
 
+- **v1.11 (7 Dec 2026):** Dictation stops by itself after 30 seconds without hearing any words (Android speech and whisper), instead of listening forever.
 - **v1.10 (7 Dec 2026):** New note opens listening without the keyboard. Voice goes into the field marked "voice goes here" (Note by default; tap Title or its mic to speak the title, then voice moves to the note). Save and Cancel moved to the top; shorter note box.
 - **v1.9 (7 Dec 2026):** Countdowns only for timers under an hour; longer timers show when they ring ("Today · 3:40 PM · in 2 h").
 - **v1.8 (7 Dec 2026):** Every note in a diary backup carries `created`, `updated` (null if never edited) and `synced` (when it was last backed up), in milliseconds like the web app. Notes remember their sync date.

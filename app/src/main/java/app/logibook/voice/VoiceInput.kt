@@ -85,6 +85,7 @@ class VoiceInput(
 
     private fun stop(current: SpeechEngine) {
         stopRequested = true
+        main.removeCallbacksAndMessages(null) // drop the silence timer so it can't hit a later session
         if (current == SpeechEngine.ANDROID) recognizer?.stopListening() else recorder.requestStop()
     }
 
@@ -93,6 +94,7 @@ class VoiceInput(
     private fun nativeAvailable() = SpeechRecognizer.isRecognitionAvailable(context)
 
     private fun startNative(autoStop: Boolean, prompt: String?, onText: (String) -> Unit) {
+        main.removeCallbacksAndMessages(null) // no timers left over from an earlier session
         val r = recognizer ?: SpeechRecognizer.createSpeechRecognizer(context).also { recognizer = it }
         var heardAnything = false
         val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
@@ -107,6 +109,19 @@ class VoiceInput(
                     putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_MINIMUM_LENGTH_MILLIS, 10_000L)
                 }
             }
+
+        // Dictation stops after SILENCE_TIMEOUT_MS without any words, so it can't listen forever.
+        val silence = Runnable {
+            Log.i(TAG, "no words for ${SILENCE_TIMEOUT_MS / 1000}s, stopping")
+            stopRequested = true
+            r.stopListening()
+            _state.value = VoiceState.Idle
+        }
+        fun heard() {
+            if (autoStop) return
+            main.removeCallbacks(silence)
+            main.postDelayed(silence, SILENCE_TIMEOUT_MS)
+        }
 
         // Restarting straight from a callback can make the service report "busy"; give it a beat.
         fun again() {
@@ -125,6 +140,7 @@ class VoiceInput(
 
             override fun onPartialResults(partialResults: Bundle?) {
                 val text = partialResults?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull() ?: return
+                if (text.isNotBlank()) heard()
                 val s = _state.value as? VoiceState.Recording ?: return
                 _state.value = s.copy(partial = text)
             }
@@ -133,6 +149,7 @@ class VoiceInput(
                 val text = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull().orEmpty()
                 if (text.isNotBlank()) {
                     heardAnything = true
+                    heard()
                     onText(text)
                 }
                 if (!autoStop && !stopRequested) again() else _state.value = VoiceState.Idle
@@ -172,11 +189,14 @@ class VoiceInput(
             override fun onEvent(eventType: Int, params: Bundle?) = Unit
         })
         _state.value = VoiceState.Recording(0f, SpeechEngine.ANDROID)
+        heard() // start the silence clock
         r.startListening(intent)
     }
 
     private companion object {
         const val TAG = "VoiceInput"
+        /** Dictation ends after this long without hearing any words. */
+        const val SILENCE_TIMEOUT_MS = 30_000L
     }
 
     private fun errorName(code: Int) = when (code) {
@@ -204,7 +224,8 @@ class VoiceInput(
             _state.value = VoiceState.Recording(0f, SpeechEngine.WHISPER, note = note)
             val audio = recorder.record(
                 maxMs = if (autoStop) 15_000 else 5 * 60_000,
-                stopOnSilenceMs = if (autoStop) 1_500 else 0,
+                stopOnSilenceMs = if (autoStop) 1_500 else SILENCE_TIMEOUT_MS,
+                startTimeoutMs = if (autoStop) 10_000 else SILENCE_TIMEOUT_MS,
             ) { level ->
                 val s = _state.value as? VoiceState.Recording
                 _state.value = s?.copy(level = level) ?: VoiceState.Recording(level, SpeechEngine.WHISPER, note = note)

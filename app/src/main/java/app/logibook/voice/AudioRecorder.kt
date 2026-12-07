@@ -20,11 +20,11 @@ class AudioRecorder {
     }
 
     /**
-     * Records until [requestStop], [maxMs], or (if [stopOnSilenceMs] > 0) that much silence after
-     * speech. [onLevel] gets a 0..1 loudness for the mic animation.
+     * Records until [requestStop], [maxMs], [stopOnSilenceMs] of silence after speech, or
+     * [startTimeoutMs] with no speech at all. [onLevel] gets a 0..1 loudness for the mic animation.
      */
     @SuppressLint("MissingPermission") // Callers check RECORD_AUDIO first.
-    suspend fun record(maxMs: Long, stopOnSilenceMs: Long, onLevel: (Float) -> Unit): FloatArray =
+    suspend fun record(maxMs: Long, stopOnSilenceMs: Long, startTimeoutMs: Long, onLevel: (Float) -> Unit): FloatArray =
         withContext(Dispatchers.IO) {
             stopRequested = false
             val minBuf = AudioRecord.getMinBufferSize(RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
@@ -56,6 +56,7 @@ class AudioRecorder {
                         silentMs += n * 1000L / RATE
                     }
                     if (stopOnSilenceMs > 0 && heardSpeech && silentMs >= stopOnSilenceMs) break
+                    if (!heardSpeech && out.size >= startTimeoutMs * RATE / 1000) break
                 }
             } finally {
                 rec.stop()

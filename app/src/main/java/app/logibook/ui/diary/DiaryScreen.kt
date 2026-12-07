@@ -62,8 +62,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -359,6 +358,13 @@ private fun Labels(user: List<String>, auto: List<String>) {
     }
 }
 
+private enum class VoiceTarget { TITLE, BODY }
+
+/**
+ * New-note sheet. Opens listening, without the keyboard. Speech goes into the field marked
+ * "voice goes here": Description by default; tap Title (or its mic) to speak the title, after which
+ * voice moves on to Description. Save and Cancel sit at the top so the keyboard never hides them.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun CaptureSheet(
@@ -367,16 +373,31 @@ private fun CaptureSheet(
 ) {
     var title by rememberSaveable { mutableStateOf("") }
     var text by rememberSaveable { mutableStateOf("") }
+    var target by rememberSaveable { mutableStateOf(VoiceTarget.BODY) }
+    val recording = voiceState is VoiceState.Recording
     fun save() {
         if (text.isNotBlank()) {
             vm.add(text, title)
             onDismiss()
         }
     }
-    fun dictate() = vm.voice.toggle(autoStop = false) { heard ->
-        val (next, wantsSave) = vm.applyDictation(text, heard)
-        text = next
-        if (wantsSave) save()
+    fun onHeard(heard: String) {
+        if (target == VoiceTarget.TITLE) {
+            val (spoken, wantsSave) = vm.applyDictation("", heard)
+            title = listOf(title.trim(), spoken.trim().trimEnd('.')).filter { it.isNotEmpty() }.joinToString(" ")
+                .replaceFirstChar { it.uppercase() }
+            target = VoiceTarget.BODY // title said; the rest goes to the note
+            if (wantsSave) save()
+        } else {
+            val (next, wantsSave) = vm.applyDictation(text, heard)
+            text = next
+            if (wantsSave) save()
+        }
+    }
+    fun dictate() = vm.voice.toggle(autoStop = false) { onHeard(it) }
+    fun speakInto(t: VoiceTarget) {
+        target = t
+        if (!recording) requestMic { dictate() }
     }
     LaunchedEffect(autoStart) {
         if (autoStart) {
@@ -385,15 +406,19 @@ private fun CaptureSheet(
         }
     }
     val preview = remember(text) { if (text.isBlank()) null else DiaryText.parse(text) }
-    val textFocus = remember { FocusRequester() }
-    LaunchedEffect(Unit) { textFocus.requestFocus() }
+    val voiceHere: @Composable () -> Unit = { Text("🎤 voice goes here", color = MaterialTheme.colorScheme.primary) }
 
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         Column(
             Modifier.padding(horizontal = 16.dp).padding(bottom = 24.dp).verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            Text("New note", fontFamily = Serif, fontWeight = FontWeight.SemiBold, fontSize = 20.sp)
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                TextButton(onClick = onDismiss) { Text("Cancel") }
+                Text("New note", fontFamily = Serif, fontWeight = FontWeight.SemiBold, fontSize = 20.sp,
+                    textAlign = TextAlign.Center, modifier = Modifier.weight(1f))
+                Button(onClick = ::save, enabled = text.isNotBlank()) { Text("Save") }
+            }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 SmallMic(voiceState) { requestMic { dictate() } }
                 Spacer(Modifier.size(12.dp))
@@ -401,18 +426,22 @@ private fun CaptureSheet(
             }
             OutlinedTextField(
                 value = title, onValueChange = { title = it }, singleLine = true,
-                placeholder = { Text("Title (optional, made from your words if blank)") }, shape = RoundedCornerShape(12.dp),
-                modifier = Modifier.fillMaxWidth(),
+                label = { Text("Title (optional)") },
+                placeholder = { Text("Made from your words if blank") },
+                trailingIcon = { IconButton(onClick = { speakInto(VoiceTarget.TITLE) }) { Icon(Icons.Rounded.Mic, "Speak the title") } },
+                supportingText = if (target == VoiceTarget.TITLE) voiceHere else null,
+                shape = RoundedCornerShape(12.dp),
+                modifier = Modifier.fillMaxWidth().onFocusChanged { if (it.isFocused) target = VoiceTarget.TITLE },
             )
             OutlinedTextField(
                 value = text, onValueChange = { text = it },
+                label = { Text("Note") },
                 placeholder = { Text("Speak or type. Add labels with #hashtags, or say “label work”.") },
+                trailingIcon = { IconButton(onClick = { speakInto(VoiceTarget.BODY) }) { Icon(Icons.Rounded.Mic, "Speak the note") } },
+                supportingText = if (target == VoiceTarget.BODY) voiceHere else null,
                 shape = RoundedCornerShape(12.dp),
-                modifier = Modifier.fillMaxWidth().heightIn(min = 180.dp).focusRequester(textFocus),
-            )
-            Text(
-                "Labels: type #work #ideas, or say “label work”. Leave them out and the app picks labels for you.",
-                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.fillMaxWidth().heightIn(min = 110.dp, max = 200.dp)
+                    .onFocusChanged { if (it.isFocused) target = VoiceTarget.BODY },
             )
             preview?.let { p ->
                 Text(
@@ -421,11 +450,10 @@ private fun CaptureSheet(
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                OutlinedButton(onClick = onDismiss) { Text("Cancel") }
-                Spacer(Modifier.size(10.dp))
-                Button(onClick = ::save, enabled = text.isNotBlank()) { Text("Save note") }
-            }
+            Text(
+                "Labels: type #work #ideas, or say “label work”. Leave them out and the app picks labels for you.",
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
     }
 }

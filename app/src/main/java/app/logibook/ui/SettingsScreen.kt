@@ -369,7 +369,7 @@ private fun AboutCard() {
                 withLink(LinkAnnotation.Url("https://mrprajesh.co.in", link)) { append("Rajesh Pandian Muniasamy") }
             })
             Text(buildAnnotatedString {
-                withLink(LinkAnnotation.Url("https://github.com/mrprajesh/logibook/releases", link)) { append("GitHub") }
+                withLink(LinkAnnotation.Url("https://github.com/mrprajesh/logibook/blob/main/RELEASE_NOTES.md", link)) { append("GitHub") }
             })
             Text("Made with ❤️ Claude", color = MaterialTheme.colorScheme.onSurfaceVariant)
         }

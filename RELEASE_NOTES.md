@@ -3,6 +3,9 @@
 What changed in each version, newest first. The version is shown in Settings → About.
 Design details: [docs/DESIGN.md](docs/DESIGN.md).
 
+## 1.18
+- About's GitHub link opens these release notes.
+
 ## 1.17
 - About refreshed: full author name, GitHub Releases link, "Made with ❤️ Claude".
 

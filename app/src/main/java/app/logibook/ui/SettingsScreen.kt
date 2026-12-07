@@ -294,6 +294,10 @@ private fun AboutCard() {
         TextButton(onClick = { uri.openUri("https://mrprajesh.co.in") }, contentPadding = PaddingValues(0.dp)) {
             Text("mrprajesh.co.in", textDecoration = TextDecoration.Underline)
         }
+        Text("Source code:", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        TextButton(onClick = { uri.openUri("https://github.com/mrprajesh/logibook") }, contentPadding = PaddingValues(0.dp)) {
+            Text("github.com/mrprajesh/logibook", textDecoration = TextDecoration.Underline)
+        }
         Text(
             buildAnnotatedString {
                 append("Made with ")

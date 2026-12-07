@@ -1,5 +1,11 @@
 # LogiBook
 
+<p align="center">
+  <img src="docs/screenshots/hourglass.png" width="260" alt="HourGlass tab: screen time with top-10 apps donut">
+  <img src="docs/screenshots/diary.png" width="260" alt="Voice Diary tab: big mic and search">
+  <img src="docs/screenshots/timer.png" width="260" alt="Timer tab: big mic, quick timers and reminders">
+</p>
+
 A private, on-device personal logbook for Android: screen time, diary, to-dos, reminders and a Pomodoro timer. Nothing leaves the device.
 
 See [docs/DESIGN.md](docs/DESIGN.md) for the change log.

@@ -25,6 +25,15 @@ Each feature or fix bumps the version shown in Settings → About and gets a lin
 - **v1.1 (6 Dec 2026):** Three tabs: HourGlass with Day/Week/Month, top-10 donut, unlocks and app opens (simulated days marked `*`); Voice Diary port; voice Timer with the phone's alarm sound; on-device whisper.cpp with an in-app model picker.
 - **v1.0 (6 Dec 2026):** Screen-time tracker: foreground sessions from UsageStatsManager stored in local SQLite, hourly and daily WorkManager aggregation, no network access.
 
+## To do (later)
+
+Ideas agreed but not built yet.
+
+1. **Suggested filler words:** keep a local log of raw dictation (last ~500 or 30 days, switch to turn off, Clear history) and suggest fillers from it: hum/vowel sounds (mm, uhh, erm) and habit words you overuse ("basically", "you know"), each with a count and an example. Tap + to add to the list or × to dismiss; nothing is added automatically.
+2. **Dictionary suggestions** from the same log: words you often correct right after dictating.
+3. **Timer edit:** long-press a countdown timer to change its title and time left (−1 / +1 / +5 / +10 min) or restart it, instead of the date-and-time editor.
+4. **Demo GIF or video** of the three tabs for the README.
+
 ## Principles
 
 - Local only: no `INTERNET` permission; data stays in the app's private SQLite database.

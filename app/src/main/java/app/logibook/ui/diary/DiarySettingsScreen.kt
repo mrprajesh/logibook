@@ -7,7 +7,9 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -116,6 +118,7 @@ private fun LabelChip(info: DiaryRepository.LabelInfo) {
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun LabelsPage(vm: DiaryViewModel) {
     val repo = (LocalContext.current.applicationContext as LogiBookApp).diary
@@ -134,7 +137,7 @@ private fun LabelsPage(vm: DiaryViewModel) {
 
     LazyColumn(Modifier.fillMaxSize().padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         item {
-            Text("■ #yours: you added it   ┅ auto: the app suggested it. Tap a label to edit or delete it.",
+            Text("■ #yours: you added it   ┅ auto: the app suggested it. Long-press a label to edit or delete it.",
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         item {
@@ -167,7 +170,11 @@ private fun LabelsPage(vm: DiaryViewModel) {
             Column(
                 Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp))
                     .background(if (selected == info.name) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f) else MaterialTheme.colorScheme.background)
-                    .clickable { selected = if (selected == info.name) null else info.name; editing = null; confirmDelete = null }
+                    // Design doc v2.3: long-press a label for Edit and Delete; a tap closes them.
+                    .combinedClickable(
+                        onClick = { if (selected != null) selected = null },
+                        onLongClick = { selected = info.name; editing = null; confirmDelete = null },
+                    )
                     .padding(vertical = 8.dp, horizontal = 6.dp)
             ) {
                 when {

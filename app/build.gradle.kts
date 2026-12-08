@@ -25,8 +25,8 @@ android {
         applicationId = "app.logibook"
         minSdk = 29
         targetSdk = 35
-        versionCode = 18
-        versionName = "1.18"
+        versionCode = 19
+        versionName = "1.0"
 
         ndk { abiFilters += "arm64-v8a" }
         externalNativeBuild {
@@ -44,8 +44,22 @@ android {
         }
     }
 
+    // Release key and passwords come from local.properties (never committed). It is the same key
+    // the app was first installed with, so release APKs update existing installs without data loss.
+    signingConfigs {
+        localProps.getProperty("release.storeFile")?.let { path ->
+            create("release") {
+                storeFile = file(path)
+                storePassword = localProps.getProperty("release.storePassword")
+                keyAlias = localProps.getProperty("release.keyAlias")
+                keyPassword = localProps.getProperty("release.keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
+            signingConfigs.findByName("release")?.let { signingConfig = it }
             isMinifyEnabled = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }

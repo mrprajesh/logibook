@@ -8,7 +8,7 @@
 
 A private, on-device personal logbook for Android: screen time, a voice diary, and voice timers and calendar reminders. Nothing leaves the device.
 
-What's new: [RELEASE_NOTES.md](RELEASE_NOTES.md) · Design and change log: [docs/DESIGN.md](docs/DESIGN.md) · Time spent: [docs/BUILD_LOG.md](docs/BUILD_LOG.md)
+**Download:** [LogiBook 1.0 APK](https://github.com/mrprajesh/logibook/releases/latest) · What's new: [RELEASE_NOTES.md](RELEASE_NOTES.md) · Design and change log: [docs/DESIGN.md](docs/DESIGN.md) · Time spent: [docs/BUILD_LOG.md](docs/BUILD_LOG.md)
 
 ## Features
 
@@ -44,7 +44,7 @@ Built with Claude Code by Rajesh Pandian Muniasamy.
 
 | Time spent | Sessions | Commits | Pushes | Versions |
 |---|---|---|---|---|
-| ≈ 5 h 4 min | 2 | 43 | 8 | 1.0 → 1.18 |
+| ≈ 5 h 4 min | 2 | 43 | 8 | 0.1 → 0.18, 1.0 |
 
 Details per session and push: [docs/BUILD_LOG.md](docs/BUILD_LOG.md).
 

@@ -11,9 +11,9 @@ breaks are not counted. Times are local (IST) and approximate to the nearest ~5 
 
 | | |
 |---|---|
-| Time spent | **≈ 5 h 4 min** over 2 sessions |
-| Commits | 43 |
-| Pushes to GitHub | 8 |
+| Time spent | **≈ 5 h 27 min** over 3 sessions |
+| Commits | 45 |
+| Pushes to GitHub | 9 |
 | Versions | dev builds 0.1 → 0.18, release 1.0 |
 
 ## Sessions
@@ -22,6 +22,8 @@ breaks are not counted. Times are local (IST) and approximate to the nearest ~5 
 |---|---|---|---|---|---|
 | 1 | 6–7 Dec 2026 | 22:25 | 01:20 | 2 h 55 min | Screen-time tracker, SDK setup, rename to LogiBook, three tabs, whisper.cpp, icons, Android speech, reminder volume and chime, GitHub repo |
 | 2 | 7 Dec 2026 | 07:10 | 09:19 | 2 h 09 min | Diary settings and backup, tablet install, calendar reminders and repeats, tab ordering, About, voice clean-up and dictionary, themes, docs (dev builds 0.3 → 0.18), build log |
+
+| 3 | 8 Dec 2026 | 21:58 | 22:21 | 23 min | Release 1.0: signed release APK, top-10 release notes, GitHub Release |
 
 ## Pushes
 
@@ -34,4 +36,5 @@ breaks are not counted. Times are local (IST) and approximate to the nearest ~5 
 | 5 | 7 Dec 08:13 | `51c7812` | 0.6 |
 | 6 | 7 Dec 08:53 | `c00cc01` | 0.15 |
 | 7 | 7 Dec 09:12 | `6040367` | 0.18 |
-| 8 | 7 Dec 09:19 | this push | 0.18 + build log and README stats |
+| 8 | 7 Dec 09:19 | `a2beff1` | 0.18 + build log and README stats |
+| 9 | 8 Dec 22:21 | `v1.0` | 1.0 first release (GitHub Release with APK) |

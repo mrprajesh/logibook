@@ -11,10 +11,10 @@ breaks are not counted. Times are local (IST) and approximate to the nearest ~5 
 
 | | |
 |---|---|
-| Time spent | **≈ 5 h 38 min** over 4 sessions |
-| Commits | 48 |
-| Pushes to GitHub | 11 |
-| Versions | dev builds 0.1 → 0.18, release 1.0 |
+| Time spent | **≈ 6 h 15 min** over 6 sessions |
+| Commits | 51 |
+| Pushes to GitHub | 12 |
+| Versions | dev builds 0.1 → 0.18, releases 1.0 → 1.1 |
 
 ## Sessions
 
@@ -22,9 +22,10 @@ breaks are not counted. Times are local (IST) and approximate to the nearest ~5 
 |---|---|---|---|---|---|
 | 1 | 6–7 Dec 2026 | 22:25 | 01:20 | 2 h 55 min | Screen-time tracker, SDK setup, rename to LogiBook, three tabs, whisper.cpp, icons, Android speech, reminder volume and chime, GitHub repo |
 | 2 | 7 Dec 2026 | 07:10 | 09:19 | 2 h 09 min | Diary settings and backup, tablet install, calendar reminders and repeats, tab ordering, About, voice clean-up and dictionary, themes, docs (dev builds 0.3 → 0.18), build log |
-
 | 3 | 8 Dec 2026 | 21:58 | 22:25 | 27 min | Release 1.0: signed release APK, top-10 release notes, GitHub Release |
 | 4 | 8 Dec 2026 | 23:18 | 23:25 | 7 min | Hardcoded-path check; stopped tracking native build output |
+| 5 | 9 Dec 2026 | 02:05 | 02:17 | 12 min | Git status check; how Android app signing works; found the release key is a copy of the debug key |
+| 6 | 9 Dec 2026 | 18:12 | 18:37 | 25 min | Google Play prep: own SDK (no more borrowed tools), API 36, 16 KB native alignment, app ID com.ycla.logibook (1.1), Play upload-key build type, privacy policy, store listing and graphics |
 
 ## Pushes
 
@@ -40,4 +41,5 @@ breaks are not counted. Times are local (IST) and approximate to the nearest ~5 
 | 8 | 7 Dec 09:19 | `a2beff1` | 0.18 + build log and README stats |
 | 9 | 8 Dec 22:21 | `v1.0` | 1.0 first release (GitHub Release with APK) |
 | 10 | 8 Dec 23:24 | `9f874c3` | stop tracking native build output |
-| 11 | 8 Dec 23:25 | this push | build log: session split corrected |
+| 11 | 8 Dec 23:25 | `545f26e` | build log: session split corrected |
+| 12 | 9 Dec 18:37 | this push | 1.1 Play-ready build, privacy policy, Play Store kit |

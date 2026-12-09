@@ -16,17 +16,17 @@ val whisperDir: String = localProps.getProperty("whisper.dir")
 
 android {
     namespace = "app.logibook"
-    compileSdk = 35
-    buildToolsVersion = "35.0.0"
+    compileSdk = 36
+    buildToolsVersion = "36.0.0"
     localProps.getProperty("ndk.path")?.let { ndkPath = it }
-    ndkVersion = localProps.getProperty("ndk.version") ?: "26.2.11394342"
+    ndkVersion = localProps.getProperty("ndk.version") ?: "28.2.13676358"
 
     defaultConfig {
-        applicationId = "app.logibook"
+        applicationId = "com.ycla.logibook"
         minSdk = 29
-        targetSdk = 35
-        versionCode = 19
-        versionName = "1.0"
+        targetSdk = 36
+        versionCode = 20
+        versionName = "1.1"
 
         ndk { abiFilters += "arm64-v8a" }
         externalNativeBuild {
@@ -40,7 +40,7 @@ android {
     externalNativeBuild {
         cmake {
             path = file("src/main/cpp/CMakeLists.txt")
-            version = "3.28.3"
+            version = "3.31.6"
         }
     }
 
@@ -55,6 +55,16 @@ android {
                 keyPassword = localProps.getProperty("release.keyPassword")
             }
         }
+        // Google Play upload key (Play re-signs with its own app signing key). Play rejects the
+        // debug-derived key above, so Play builds use this one: ./gradlew bundlePlay
+        localProps.getProperty("upload.storeFile")?.let { path ->
+            create("upload") {
+                storeFile = file(path)
+                storePassword = localProps.getProperty("upload.storePassword")
+                keyAlias = localProps.getProperty("upload.keyAlias")
+                keyPassword = localProps.getProperty("upload.keyPassword")
+            }
+        }
     }
 
     buildTypes {
@@ -62,6 +72,12 @@ android {
             signingConfigs.findByName("release")?.let { signingConfig = it }
             isMinifyEnabled = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+        }
+        // Same as release, signed with the Play upload key. Sideloaded APKs keep using release.
+        create("play") {
+            initWith(getByName("release"))
+            signingConfig = signingConfigs.findByName("upload")
+            matchingFallbacks += "release"
         }
     }
     compileOptions {

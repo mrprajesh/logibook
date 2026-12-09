@@ -11,6 +11,7 @@ Versions 0.0–0.18 were development builds (shown in the app as 1.0–1.18 at t
 
 Each feature or fix bumps the version shown in Settings → About and gets a line here, a user-facing entry in [RELEASE_NOTES.md](../RELEASE_NOTES.md), and a README update when it's significant.
 
+- **v1.1 (9 Dec 2026):** Ready for Google Play: targets Android 16 (API 36), native whisper library aligned to 16 KB pages, Android Gradle plugin 8.10.1, NDK r28c and CMake 3.31.6 from a self-contained SDK. App ID changed from `app.logibook` to `com.ycla.logibook` (permanent on Play), so 1.1 installs as a new app next to older builds; code namespace stays `app.logibook`. New `play` build type (`./gradlew bundlePlay`) signs with a separate Play upload key; sideloaded APKs keep the original key.
 - **v1.0 (8 Dec 2026):** First release. Signed release build (optimised, not debuggable) published as a GitHub Release with the APK; it uses the original signing key, so it updates existing installs without losing data. RELEASE_NOTES.md lists the top 10 features.
 - **v0.18 (7 Dec 2026):** About's GitHub link opens RELEASE_NOTES.md in the repo (there are no GitHub Releases).
 - **v0.17 (7 Dec 2026):** About shows the author's full name (linked to the website, no "Author:" label), GitHub links to the Releases page, and "Made with ❤️ Claude".
@@ -41,6 +42,7 @@ Ideas agreed but not built yet.
 3. **Timer edit:** long-press a countdown timer to change its title and time left (−1 / +1 / +5 / +10 min) or restart it, instead of the date-and-time editor.
 4. **Demo GIF or video** of the three tabs for the README.
 5. **Declutter the Timer tab:** bring it to the Voice Diary's clean style (big mic and a short hint first; quick chips, typed input and the scheduled list kept out of the way until needed).
+6. **Tablet layout:** on tablet screens the HourGlass tracker's app icons look too small, text runs too wide, and there are large gaps and empty space. Fix after the API 36 update (cap content width, scale icons, tighten spacing).
 
 ## Principles
 

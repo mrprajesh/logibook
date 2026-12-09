@@ -33,7 +33,8 @@ target_include_directories(logiwhisper PRIVATE
     ${WHISPER_DIR}/include ${WHISPER_DIR}/src ${WHISPER_DIR}/ggml/include)
 target_compile_definitions(logiwhisper PRIVATE GGML_USE_CPU WHISPER_VERSION="logibook")
 target_compile_options(logiwhisper PRIVATE ${ARM_FLAGS} -O3 -fvisibility=hidden -ffunction-sections -fdata-sections)
-target_link_options(logiwhisper PRIVATE -Wl,--gc-sections -Wl,--exclude-libs,ALL)
+# 16 KB page alignment: Google Play rejects native libraries aligned to 4 KB (NDK r26 default).
+target_link_options(logiwhisper PRIVATE -Wl,--gc-sections -Wl,--exclude-libs,ALL -Wl,-z,max-page-size=16384)
 
 find_library(LOG_LIB log)
 target_link_libraries(logiwhisper ggml ${LOG_LIB})

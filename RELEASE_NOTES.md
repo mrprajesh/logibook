@@ -3,6 +3,11 @@
 What changed in each version, newest first. The version is shown in Settings → About.
 Design details: [docs/DESIGN.md](docs/DESIGN.md).
 
+## 1.1 (9 December 2026)
+
+- **Ready for Google Play:** built for Android 16, with the on-device voice engine updated to work on newer phones that use 16 KB memory pages. No change to features.
+- **New app ID (`com.ycla.logibook`):** 1.1 installs as a new app next to 1.0 instead of updating it. To keep your diary, use Diary settings → Backup in the old app, then Restore in the new one, and uninstall the old one.
+
 ## 1.0 — first release (8 December 2026)
 
 LogiBook is a private, on-device logbook for Android: screen time, a voice diary, and voice timers

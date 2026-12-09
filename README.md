@@ -54,8 +54,8 @@ Models are not bundled: in Settings → Voice model pick one, let the browser do
 
 ```bash
 adb push ggml-base.en.bin /data/local/tmp/
-adb shell "run-as app.logibook mkdir -p files/models"
-adb shell "run-as app.logibook cp /data/local/tmp/ggml-base.en.bin files/models/"
+adb shell "run-as com.ycla.logibook mkdir -p files/models"
+adb shell "run-as com.ycla.logibook cp /data/local/tmp/ggml-base.en.bin files/models/"
 adb shell rm /data/local/tmp/ggml-base.en.bin
 ```
 
@@ -76,12 +76,10 @@ Open the folder in Android Studio (Ladybug or newer) and run the `app` configura
 gradle wrapper && ./gradlew :app:assembleDebug :app:testDebugUnitTest
 ```
 
-Requirements: minSdk 29, targetSdk 35, JDK 17, Android NDK r26, CMake 3.28 and a whisper.cpp checkout. Machine paths go in `local.properties`:
+Requirements: minSdk 29, targetSdk 36, JDK 17+, and a whisper.cpp checkout. From the Android SDK: platform 36, build-tools 36.0.0, NDK 28.2.13676358 and CMake 3.31.6 (`sdkmanager "platforms;android-36" "build-tools;36.0.0" "ndk;28.2.13676358" "cmake;3.31.6"`). Machine paths go in `local.properties`:
 
 ```
 sdk.dir=/path/to/Android/Sdk
-ndk.path=/path/to/android-ndk-r26c
-cmake.dir=/path/to/cmake-3.28.3-linux-x86_64
 whisper.dir=/path/to/whisper.cpp
 ```
 
